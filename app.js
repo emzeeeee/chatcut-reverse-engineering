@@ -1,29 +1,31 @@
-/* ChatCut Desktop Web Clone — Full Interactive NLE + AI Chat Panel */
+/* ChatCut Desktop Web Clone — Full NLE + AI Chat + Word Transcript Cutting + Direct Viewer Drag + NLE Exports */
 (function () {
   const FPS = 30;
 
-  // Exact 8 skill cards from the ChatCut Desktop AI Panel screenshot
   const AI_SKILLS = [
-    { id: "talking-head", icon: "🎙️", bg: "#2b241d", name: "Talking Head Editing", badge: "", prompt: "Enable bilingual captions and apply DG - Clean LUT for talking head clarity" },
-    { id: "motion-graphics", icon: "✨", bg: "#282233", name: "Motion Graphics", badge: "", prompt: "Add a kinetic KPI motion graphic card on V2" },
-    { id: "seedance", icon: "🎬", bg: "#1d2922", name: "Seedance 2.5", badge: "PRO", prompt: "Generate a cinematic Seedance 2.5 B-roll clip on V1" },
-    { id: "voice-cloning", icon: "🗣️", bg: "#2e2226", name: "Voice Cloning", badge: "NEW", prompt: "Enable speech enhance and voiceover track on A1" },
-    { id: "ai-avatar", icon: "🧑‍💻", bg: "#1f2533", name: "AI Avatar Video", badge: "NEW", prompt: "Add an AI Avatar lower third presenter overlay on V2" },
-    { id: "channel-audit", icon: "📈", bg: "#2b1f22", name: "Channel Audit & Video Ideas", badge: "", prompt: "Analyze timeline pacing and add chapter markers" },
+    { id: "talking-head", icon: "🎙️", bg: "#2b241d", name: "Talking Head Editing", badge: "", prompt: "Remove filler words and dead air, then enable Hormozi captions" },
+    { id: "motion-graphics", icon: "✨", bg: "#282233", name: "Motion Graphics", badge: "", prompt: "Add a kinetic KPI motion graphic card on V4" },
+    { id: "seedance", icon: "🎬", bg: "#1d2922", name: "Seedance 2.5", badge: "PRO", prompt: "Generate a Seedance 2.5 B-roll clip on V2" },
+    { id: "voice-cloning", icon: "🗣️", bg: "#2e2226", name: "Voice Cloning", badge: "NEW", prompt: "Add a whoosh SFX on A2 and enable audio ducking" },
+    { id: "ai-avatar", icon: "🧑‍💻", bg: "#1f2533", name: "AI Avatar Video", badge: "NEW", prompt: "Add an AI Avatar lower third on V4" },
+    { id: "channel-audit", icon: "📈", bg: "#2b1f22", name: "Channel Audit & Video Ideas", badge: "", prompt: "Add chapter markers and analyze hook pacing" },
     { id: "viral-cloner", icon: "🔥", bg: "#2e241b", name: "Viral Video Cloner", badge: "", prompt: "Switch to 9:16 vertical, apply vintage LUT, and enable captions" },
-    { id: "short-film", icon: "🎞️", bg: "#1e2730", name: "AI Short Film Studio", badge: "", prompt: "Apply ACES Cinematic LUT and add a Hero Title Card" },
+    { id: "short-film", icon: "🎞️", bg: "#1e2730", name: "AI Short Film Studio", badge: "", prompt: "Apply ACES Cinematic LUT and add a Hero Title Card on V4" },
   ];
 
   const SLASH_COMMANDS = [
-    { cmd: "/split", desc: "Split clip at playhead" },
-    { cmd: "/lut-cinematic", desc: "Apply ACES Cinematic LUT" },
+    { cmd: "/remove-fillers", desc: "Cut filler words (um, uh, like) & dead air" },
+    { cmd: "/b-roll", desc: "Generate Seedance 2.5 B-roll on V2" },
+    { cmd: "/lower-third", desc: "Add editable Lower Third on V4" },
+    { cmd: "/kpi-card", desc: "Add kinetic KPI Motion Graphic on V4" },
+    { cmd: "/lut-cinematic", desc: "Apply ACES Cinematic LUT to V1" },
     { cmd: "/lut-vintage", desc: "Apply DG - Vintage warm film look" },
-    { cmd: "/lower-third", desc: "Add animated Lower Third on V2" },
-    { cmd: "/kpi-card", desc: "Add kinetic KPI Motion Graphic" },
     { cmd: "/captions", desc: "Toggle bilingual EN+ZH captions" },
-    { cmd: "/vertical", desc: "Switch canvas to 9:16 Vertical" },
-    { cmd: "/ripple", desc: "Close all gaps on V1" },
-    { cmd: "/export", desc: "Render & download WebM video" },
+    { cmd: "/vertical", desc: "Reframe to 9:16 Vertical Shorts" },
+    { cmd: "/sfx", desc: "Add transition Whoosh SFX on A2" },
+    { cmd: "/split", desc: "Split clip at playhead" },
+    { cmd: "/xml-export", desc: "Export Premiere / Resolve FCPXML" },
+    { cmd: "/srt-export", desc: "Export standalone .srt subtitles" },
   ];
 
   const LUT_PRESETS = [
@@ -38,9 +40,15 @@
   ];
 
   const MG_TEMPLATES = [
-    { id: "mg-lower-third", name: "Lower Third — Modern", sub: "HTML/CSS · Animated bar", headline: "CHATCUT STUDIO", subtext: "AI-Native Video Editor", style: "lower-third" },
-    { id: "mg-title-card", name: "Hero Title Card", sub: "Remotion · Full-frame", headline: "BUILD FASTER", subtext: "Flux Engine · 103 MCP Tools", style: "title-card" },
-    { id: "mg-kpi-badge", name: "KPI Stat Callout", sub: "Canvas · Data overlay", headline: "4.2× FASTER", subtext: "On-Device ONNX + DirectML", style: "kpi" },
+    { id: "mg-lower-third", name: "Lower Third — Modern", sub: "V4 · Drag on Viewer", headline: "CHATCUT STUDIO", subtext: "AI-Native Video Editor", style: "lower-third" },
+    { id: "mg-title-card", name: "Hero Title Card", sub: "V4 · Kinetic title", headline: "BUILD FASTER", subtext: "Flux Engine · 103 MCP Tools", style: "title-card" },
+    { id: "mg-kpi-badge", name: "KPI Stat Callout", sub: "V4 · Data overlay", headline: "4.2× FASTER", subtext: "On-Device ONNX + DirectML", style: "kpi" },
+  ];
+
+  const SFX_LIBRARY = [
+    { id: "sfx-whoosh", name: "Cinematic Whoosh.wav", sub: "A2 · 1.4s transition", duration: 1.4 },
+    { id: "sfx-pop", name: "UI Pop Accent.wav", sub: "A2 · 0.8s caption hit", duration: 0.8 },
+    { id: "sfx-riser", name: "Sub Tension Riser.wav", sub: "A2 · 2.5s hook build", duration: 2.5 },
   ];
 
   let state = null;
@@ -60,34 +68,88 @@
       name,
       aspect: isVert ? "9:16" : "16:9",
       playhead: 0,
-      selectedItemId: "clip-v1-1",
+      selectedItemId: "clip-mg-1",
       tool: "select",
       snapping: true,
       showCaptions: true,
       bilingual: isVert,
+      captionStyle: "hormozi",
       tracks: [
-        { id: "V2", badge: "V2", type: "mg", muted: false, hidden: false, locked: false },
-        { id: "V1", badge: "V", type: "video", muted: false, hidden: false, locked: false },
-        { id: "C1", badge: "C", type: "caption", muted: false, hidden: false, locked: false },
-        { id: "A1", badge: "A", type: "audio", muted: false, hidden: false, locked: false },
+        { id: "V4", badge: "V4", label: "Motion", type: "mg", muted: false, hidden: false, locked: false },
+        { id: "V3", badge: "V3", label: "Images", type: "image", muted: false, hidden: false, locked: false },
+        { id: "V2", badge: "V2", label: "Gen Vid", type: "gen", muted: false, hidden: false, locked: false },
+        { id: "V1", badge: "V1", label: "A-Roll", type: "video", muted: false, hidden: false, locked: false },
+        { id: "A1", badge: "A1", label: "Music", type: "audio", muted: false, hidden: false, locked: false },
+        { id: "A2", badge: "A2", label: "SFX", type: "sfx", muted: false, hidden: false, locked: false },
       ],
       assets: [
         { id: "asset-timeline", name: "Timeline", type: "timeline", duration: 18, color: "#27272a" },
-        { id: "asset-studio", name: "Studio Intro.mp4", type: "video", duration: 6, scene: "studio", color: "#3b82f6" },
-        { id: "asset-product", name: "Flux B-Roll.mp4", type: "video", duration: 6, scene: "waveform", color: "#8b5cf6" },
+        { id: "asset-studio", name: "A-Roll Intro.mp4", type: "video", duration: 6, scene: "studio", color: "#3b82f6" },
+        { id: "asset-product", name: "Seedance B-Roll.mp4", type: "video", duration: 6, scene: "waveform", color: "#0ea5e9" },
         { id: "asset-outro", name: "Neon Horizon.mp4", type: "video", duration: 6, scene: "horizon", color: "#ec4899" },
       ],
       items: [
-        { id: "clip-v1-1", trackId: "V1", assetId: "asset-studio", type: "video", name: "Studio Intro.mp4", start: 0, duration: 6, offset: 0, opacity: 100, scale: 100, lut: "aces-cinematic", exposure: 0, contrast: 5, saturation: 8 },
-        { id: "clip-v1-2", trackId: "V1", assetId: "asset-product", type: "video", name: "Flux B-Roll.mp4", start: 6, duration: 6, offset: 0, opacity: 100, scale: 100, lut: "dg-clean", exposure: 0, contrast: 0, saturation: 0 },
-        { id: "clip-v1-3", trackId: "V1", assetId: "asset-outro", type: "video", name: "Neon Horizon.mp4", start: 12, duration: 6, offset: 0, opacity: 100, scale: 100, lut: "dg-vintage", exposure: 4, contrast: 8, saturation: 10 },
-        { id: "clip-mg-1", trackId: "V2", type: "mg", name: "Hero Title Card", start: 0.6, duration: 4.4, offset: 0, opacity: 100, scale: 100, mgStyle: "title-card", headline: "CHATCUT STUDIO", subtext: "AI-Native Non-Linear Editor", lut: "none" },
-        { id: "clip-c1-1", trackId: "C1", type: "caption", name: "Caption 1", start: 0.5, duration: 5.0, text: "Describe what to create and watch the timeline edit itself.", zh: "描述你想创作的内容，时间线自动完成剪辑。" },
-        { id: "clip-c1-2", trackId: "C1", type: "caption", name: "Caption 2", start: 6.2, duration: 5.2, text: "Flux color grading, motion graphics, and 103 MCP tools.", zh: "Flux 调色、动态图形与 103 个 MCP 工具。" },
+        { id: "clip-v1-1", trackId: "V1", assetId: "asset-studio", type: "video", name: "A-Roll Intro.mp4", start: 0, duration: 6, offset: 0, opacity: 100, scale: 100, lut: "aces-cinematic", exposure: 0, contrast: 5, saturation: 8 },
+        { id: "clip-v1-2", trackId: "V1", assetId: "asset-outro", type: "video", name: "A-Roll Outro.mp4", start: 6, duration: 12, offset: 0, opacity: 100, scale: 100, lut: "dg-vintage", exposure: 2, contrast: 6, saturation: 10 },
+        { id: "clip-v2-1", trackId: "V2", assetId: "asset-product", type: "gen", name: "Seedance B-Roll.mp4", start: 6.0, duration: 5.5, offset: 0, opacity: 100, scale: 100, lut: "dg-clean", exposure: 0, contrast: 4, saturation: 6 },
+        { id: "clip-mg-1", trackId: "V4", type: "mg", name: "Hero Title Card", start: 0.5, duration: 4.5, offset: 0, opacity: 100, scale: 100, x: 0.5, y: 0.44, mgStyle: "title-card", headline: "CHATCUT STUDIO", subtext: "Edit Video With Plain-Language Prompts", lut: "none" },
+        { id: "clip-mg-2", trackId: "V4", type: "mg", name: "KPI Stat Callout", start: 6.4, duration: 4.6, offset: 0, opacity: 100, scale: 100, x: 0.72, y: 0.18, mgStyle: "kpi", headline: "6 TRACKS", subtext: "V4 MG · V3 Img · V2 Gen · V1 · A1 · A2", lut: "none" },
         { id: "clip-a1-1", trackId: "A1", type: "audio", name: "Synth Pulse Bed.wav", start: 0, duration: 18, offset: 0 },
+        { id: "clip-a2-1", trackId: "A2", type: "sfx", name: "Cinematic Whoosh.wav", start: 5.8, duration: 1.4, offset: 0 },
       ],
-      markers: [{ id: "m1", time: 6, label: "B-Roll" }],
-      chat: [], // Empty initially so the exact ChatCut "What do you want to do with 《Untitled Project》?" skill cards show!
+      transcript: [
+        {
+          id: "seg-1", speaker: "Speaker 1", start: 0.4, end: 5.4,
+          zh: "欢迎来到 ChatCut — 直接通过编辑文字或提示词剪辑视频。",
+          words: [
+            { id: "w1", text: "Welcome", filler: false, cut: false },
+            { id: "w2", text: "to", filler: false, cut: false },
+            { id: "w3", text: "um", filler: true, cut: false },
+            { id: "w4", text: "ChatCut,", filler: false, cut: false },
+            { id: "w5", text: "where", filler: false, cut: false },
+            { id: "w6", text: "you", filler: false, cut: false },
+            { id: "w7", text: "like", filler: true, cut: false },
+            { id: "w8", text: "edit", filler: false, cut: false },
+            { id: "w9", text: "video", filler: false, cut: false },
+            { id: "w10", text: "with", filler: false, cut: false },
+            { id: "w11", text: "prompts.", filler: false, cut: false },
+          ],
+        },
+        {
+          id: "seg-2", speaker: "Speaker 1", start: 6.0, end: 11.4,
+          zh: "删除口癖词和停顿，导出 Premiere 或 DaVinci XML 时间线。",
+          words: [
+            { id: "w12", text: "[pause 1.4s]", filler: true, cut: false },
+            { id: "w13", text: "Cut", filler: false, cut: false },
+            { id: "w14", text: "uh", filler: true, cut: false },
+            { id: "w15", text: "fillers,", filler: false, cut: false },
+            { id: "w16", text: "add", filler: false, cut: false },
+            { id: "w17", text: "B-roll", filler: false, cut: false },
+            { id: "w18", text: "on", filler: false, cut: false },
+            { id: "w19", text: "V2,", filler: false, cut: false },
+            { id: "w20", text: "and", filler: false, cut: false },
+            { id: "w21", text: "export", filler: false, cut: false },
+            { id: "w22", text: "FCPXML.", filler: false, cut: false },
+          ],
+        },
+        {
+          id: "seg-3", speaker: "Speaker 1", start: 12.0, end: 17.4,
+          zh: "直接在监视器中拖拽叠加层，零积分手动精修每一帧。",
+          words: [
+            { id: "w23", text: "Drag", filler: false, cut: false },
+            { id: "w24", text: "overlays", filler: false, cut: false },
+            { id: "w25", text: "right", filler: false, cut: false },
+            { id: "w26", text: "in", filler: false, cut: false },
+            { id: "w27", text: "the", filler: false, cut: false },
+            { id: "w28", text: "Viewer", filler: false, cut: false },
+            { id: "w29", text: "with", filler: false, cut: false },
+            { id: "w30", text: "zero", filler: false, cut: false },
+            { id: "w31", text: "credits.", filler: false, cut: false },
+          ],
+        },
+      ],
+      markers: [{ id: "m1", time: 6.0, label: "B-Roll Cut" }],
+      chat: [],
     };
   }
 
@@ -95,24 +157,25 @@
   const canvas = $("preview-canvas");
   const ctx = canvas.getContext("2d");
 
-  function escapeHtml(s) {
-    return String(s || "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
-  }
-  function snapshotUndo() {
-    undoStack.push(JSON.stringify(state));
-    if (undoStack.length > 40) undoStack.shift();
-    redoStack = [];
-  }
+  function escapeHtml(s) { return String(s || "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c])); }
+  function snapshotUndo() { undoStack.push(JSON.stringify(state)); if (undoStack.length > 40) undoStack.shift(); redoStack = []; }
   function undo() { if (!undoStack.length) return; redoStack.push(JSON.stringify(state)); state = JSON.parse(undoStack.pop()); renderAll(); }
   function redo() { if (!redoStack.length) return; undoStack.push(JSON.stringify(state)); state = JSON.parse(redoStack.pop()); renderAll(); }
   function getTotalDuration() { return Math.ceil(state.items.reduce((m, it) => Math.max(m, it.start + it.duration), 12)); }
   function fmtTC(sec) {
     const s = Math.max(0, sec);
-    const m = Math.floor(s / 60);
-    const r = Math.floor(s % 60);
-    const f = Math.floor((s - Math.floor(s)) * FPS);
+    const m = Math.floor(s / 60); const r = Math.floor(s % 60); const f = Math.floor((s - Math.floor(s)) * FPS);
     const p = (n) => String(n).padStart(2, "0");
     return `${p(m)}:${p(r)}:${p(f)}`;
+  }
+  function fmtSrtTime(sec) {
+    const ms = Math.round(Math.max(0, sec) * 1000);
+    const h = Math.floor(ms / 3600000);
+    const m = Math.floor((ms % 3600000) / 60000);
+    const s = Math.floor((ms % 60000) / 1000);
+    const r = ms % 1000;
+    const p = (n, l = 2) => String(n).padStart(l, "0");
+    return `${p(h)}:${p(m)}:${p(s)},${p(r, 3)}`;
   }
 
   function syncCanvasResolution() {
@@ -122,7 +185,7 @@
     $("aspect-select").value = state.aspect;
   }
 
-  // ===================== COMPOSITOR =====================
+  // ===================== COMPOSITOR & DIRECT-MANIPULATION OVERLAYS =====================
   function getFilter(clip) {
     const lut = LUT_PRESETS.find((l) => l.id === (clip.lut || "none"));
     const parts = [];
@@ -171,104 +234,154 @@
     }
   }
 
+  let activeOverlayBoxes = []; // For direct drag hit-testing on the Viewer canvas!
+
   function drawMG(clip, localT, w, h) {
-    const ease = 1 - Math.pow(1 - Math.min(1, localT / 0.4), 3);
+    const ease = 1 - Math.pow(1 - Math.min(1, localT / 0.35), 3);
+    const sc = (clip.scale ?? 100) / 100;
+    const cx = (clip.x ?? 0.5) * w;
+    const cy = (clip.y ?? 0.45) * h;
+
     ctx.save();
     ctx.globalAlpha = ((clip.opacity ?? 100) / 100) * ease;
+    let box = { x: cx - 180, y: cy - 50, w: 360, h: 100 };
+
     if (clip.mgStyle === "lower-third") {
-      const bh = Math.round(h * 0.13); const bw = Math.round(Math.min(w * 0.56, 520));
-      const x = Math.round(w * 0.06) - (1 - ease) * 36; const y = Math.round(h * 0.74);
+      const bw = Math.round(Math.min(w * 0.52, 500) * sc);
+      const bh = Math.round(h * 0.13 * sc);
+      const x = cx - bw / 2; const y = cy - bh / 2;
+      box = { x, y, w: bw, h: bh };
       ctx.fillStyle = "rgba(18,18,20,0.88)"; ctx.beginPath(); ctx.roundRect(x, y, bw, bh, 9); ctx.fill();
       ctx.fillStyle = "#d97736"; ctx.fillRect(x, y + 10, 5, bh - 20);
       ctx.fillStyle = "#fff"; ctx.font = `700 ${Math.round(bh * 0.34)}px Inter, sans-serif`; ctx.fillText(clip.headline || "CHATCUT", x + 18, y + bh * 0.46);
       ctx.fillStyle = "#a1a1aa"; ctx.font = `500 ${Math.round(bh * 0.22)}px Inter, sans-serif`; ctx.fillText(clip.subtext || "", x + 18, y + bh * 0.78);
     } else if (clip.mgStyle === "kpi") {
-      const bw = Math.round(Math.min(w * 0.4, 360)); const bh = Math.round(h * 0.16);
-      const x = w - bw - Math.round(w * 0.05); const y = Math.round(h * 0.08);
+      const bw = Math.round(Math.min(w * 0.38, 360) * sc);
+      const bh = Math.round(h * 0.16 * sc);
+      const x = cx - bw / 2; const y = cy - bh / 2;
+      box = { x, y, w: bw, h: bh };
       ctx.fillStyle = "rgba(18,18,22,0.88)"; ctx.strokeStyle = "#d97736"; ctx.lineWidth = 2;
       ctx.beginPath(); ctx.roundRect(x, y, bw, bh, 12); ctx.fill(); ctx.stroke();
-      ctx.fillStyle = "#f59e5b"; ctx.font = `800 ${Math.round(bh * 0.42)}px Inter, sans-serif`; ctx.fillText(clip.headline || "4.2×", x + 20, y + bh * 0.52);
-      ctx.fillStyle = "#e4e4e7"; ctx.font = `500 ${Math.round(bh * 0.2)}px Inter, sans-serif`; ctx.fillText(clip.subtext || "", x + 20, y + bh * 0.8);
+      ctx.fillStyle = "#f59e5b"; ctx.font = `800 ${Math.round(bh * 0.42)}px Inter, sans-serif`; ctx.fillText(clip.headline || "6 TRACKS", x + 18, y + bh * 0.52);
+      ctx.fillStyle = "#e4e4e7"; ctx.font = `500 ${Math.round(bh * 0.19)}px Inter, sans-serif`; ctx.fillText(clip.subtext || "", x + 18, y + bh * 0.8);
     } else {
+      const fs = Math.round(Math.min(w, h) * 0.088 * sc);
       ctx.textAlign = "center";
-      const yb = h * 0.46 + (1 - ease) * 24;
-      ctx.fillStyle = "#fff"; ctx.font = `800 ${Math.round(Math.min(w, h) * 0.09)}px Inter, sans-serif`;
-      ctx.fillText(clip.headline || "CHATCUT STUDIO", w / 2, yb);
-      if (clip.subtext) { ctx.fillStyle = "rgba(255,255,255,0.8)"; ctx.font = `500 ${Math.round(Math.min(w, h) * 0.034)}px Inter, sans-serif`; ctx.fillText(clip.subtext, w / 2, yb + Math.min(w, h) * 0.072); }
+      ctx.fillStyle = "#fff"; ctx.font = `800 ${fs}px Inter, sans-serif`;
+      ctx.fillText(clip.headline || "CHATCUT STUDIO", cx, cy);
+      if (clip.subtext) {
+        ctx.fillStyle = "rgba(255,255,255,0.82)";
+        ctx.font = `500 ${Math.round(fs * 0.38)}px Inter, sans-serif`;
+        ctx.fillText(clip.subtext, cx, cy + fs * 0.72);
+      }
       ctx.textAlign = "left";
+      box = { x: cx - fs * 4.2, y: cy - fs * 0.9, w: fs * 8.4, h: fs * 1.9 };
     }
+
+    // Draw direct-manipulation selection frame if selected
+    if (clip.id === state.selectedItemId) {
+      ctx.strokeStyle = "#d97736";
+      ctx.lineWidth = 2;
+      ctx.setLineDash([6, 4]);
+      ctx.strokeRect(box.x - 4, box.y - 4, box.w + 8, box.h + 8);
+      ctx.setLineDash([]);
+    }
+    activeOverlayBoxes.push({ clipId: clip.id, box });
     ctx.restore();
   }
 
-  function drawCaption(cap, localT, w, h) {
-    const words = (cap.text || "").split(" ");
-    const active = Math.min(words.length - 1, Math.floor(Math.max(0, localT / Math.max(0.1, cap.duration)) * words.length));
+  function drawTranscriptCaption(seg, localT, w, h) {
+    const activeWords = seg.words.filter((wd) => !wd.cut);
+    if (!activeWords.length) return;
+    const text = activeWords.map((wd) => wd.text).join(" ");
+    const dur = Math.max(0.1, seg.end - seg.start);
+    const activeIdx = Math.min(activeWords.length - 1, Math.floor(Math.max(0, localT / dur) * activeWords.length));
+
     ctx.save();
-    const fs = Math.round(Math.min(w, h) * 0.04);
-    ctx.font = `700 ${fs}px Inter, sans-serif`;
-    const tw = Math.min(w * 0.88, ctx.measureText(cap.text || "").width + 34);
-    const bh = state.bilingual && cap.zh ? fs * 2.5 : fs * 1.55;
-    const x = (w - tw) / 2; const y = h - bh - h * 0.055;
-    ctx.fillStyle = "rgba(12,12,15,0.8)"; ctx.beginPath(); ctx.roundRect(x, y, tw, bh, 9); ctx.fill();
+    const style = state.captionStyle || "hormozi";
+    const fs = Math.round(Math.min(w, h) * (style === "hormozi" ? 0.044 : 0.038));
+    ctx.font = `${style === "minimal" ? "600" : "800"} ${fs}px Inter, sans-serif`;
+    const tw = Math.min(w * 0.88, ctx.measureText(text).width + 38);
+    const bh = state.bilingual && seg.zh ? fs * 2.55 : fs * 1.6;
+    const x = (w - tw) / 2;
+    const y = h - bh - h * 0.055;
+
+    if (style !== "minimal" && style !== "neon") {
+      ctx.fillStyle = style === "boxed" ? "rgba(217,119,54,0.92)" : "rgba(10,10,14,0.82)";
+      ctx.beginPath(); ctx.roundRect(x, y, tw, bh, style === "cinema" ? 3 : 10); ctx.fill();
+    }
+
     ctx.textBaseline = "middle";
-    let cx = (w - ctx.measureText(cap.text || "").width) / 2;
-    const ly = state.bilingual && cap.zh ? y + bh * 0.34 : y + bh * 0.52;
-    words.forEach((wd, i) => {
-      const pc = wd + (i < words.length - 1 ? " " : "");
-      ctx.fillStyle = i === active ? "#f59e5b" : "#fff";
+    let cx = (w - ctx.measureText(text).width) / 2;
+    const ly = state.bilingual && seg.zh ? y + bh * 0.34 : y + bh * 0.52;
+    activeWords.forEach((wd, i) => {
+      const pc = wd.text + (i < activeWords.length - 1 ? " " : "");
+      if (style === "neon") { ctx.shadowColor = "#38bdf8"; ctx.shadowBlur = 14; }
+      ctx.fillStyle = i === activeIdx
+        ? (style === "boxed" ? "#111" : style === "neon" ? "#38bdf8" : "#facc15")
+        : "#ffffff";
       ctx.fillText(pc, cx, ly);
+      ctx.shadowBlur = 0;
       cx += ctx.measureText(pc).width;
     });
-    if (state.bilingual && cap.zh) {
-      ctx.textAlign = "center"; ctx.fillStyle = "#cbd5e1"; ctx.font = `500 ${Math.round(fs * 0.7)}px Inter, "Microsoft YaHei", sans-serif`;
-      ctx.fillText(cap.zh, w / 2, y + bh * 0.76); ctx.textAlign = "left";
+
+    if (state.bilingual && seg.zh) {
+      ctx.textAlign = "center"; ctx.fillStyle = "#e2e8f0";
+      ctx.font = `500 ${Math.round(fs * 0.68)}px Inter, "Microsoft YaHei", sans-serif`;
+      ctx.fillText(seg.zh, w / 2, y + bh * 0.76);
+      ctx.textAlign = "left";
     }
     ctx.restore();
   }
 
   function renderFrame() {
     const w = canvas.width; const h = canvas.height; const t = state.playhead;
-    const hasVideo = state.items.some((i) => i.trackId === "V1");
+    activeOverlayBoxes = [];
+    const hasVideo = state.items.some((i) => i.trackId === "V1" || i.trackId === "V2");
     $("drop-overlay").classList.toggle("hidden", hasVideo);
     ctx.save();
     ctx.fillStyle = "#000"; ctx.fillRect(0, 0, w, h);
 
     let activeLut = "None";
-    const v1 = state.tracks.find((tr) => tr.id === "V1");
-    if (v1 && !v1.hidden) {
-      const vc = state.items.find((i) => i.trackId === "V1" && t >= i.start && t < i.start + i.duration);
-      if (vc) {
-        const lt = t - vc.start + (vc.offset || 0);
-        const lo = LUT_PRESETS.find((l) => l.id === vc.lut);
-        activeLut = lo ? lo.name : "None";
-        ctx.save();
-        ctx.filter = getFilter(vc);
-        ctx.globalAlpha = (vc.opacity ?? 100) / 100;
-        const sc = (vc.scale ?? 100) / 100;
-        if (sc !== 1) { ctx.translate(w / 2, h / 2); ctx.scale(sc, sc); ctx.translate(-w / 2, -h / 2); }
-        const asset = state.assets.find((a) => a.id === vc.assetId);
-        const media = asset ? mediaElements.get(asset.id) : null;
-        if (media && media.type === "video" && media.el.readyState >= 2) {
-          if (Math.abs(media.el.currentTime - lt) > 0.15) { try { media.el.currentTime = lt; } catch {} }
-          const s = Math.max(w / media.el.videoWidth, h / media.el.videoHeight);
-          ctx.drawImage(media.el, (w - media.el.videoWidth * s) / 2, (h - media.el.videoHeight * s) / 2, media.el.videoWidth * s, media.el.videoHeight * s);
-        } else if (media && media.type === "image") {
-          const s = Math.max(w / media.el.naturalWidth, h / media.el.naturalHeight);
-          ctx.drawImage(media.el, (w - media.el.naturalWidth * s) / 2, (h - media.el.naturalHeight * s) / 2, media.el.naturalWidth * s, media.el.naturalHeight * s);
-        } else {
-          drawScene(asset?.scene || "studio", lt, w, h);
-        }
-        ctx.restore();
+    // Render V1 -> V2 -> V3 bottom-to-top
+    for (const trId of ["V1", "V2", "V3"]) {
+      const tr = state.tracks.find((x) => x.id === trId);
+      if (!tr || tr.hidden) continue;
+      const vc = state.items.find((i) => i.trackId === trId && t >= i.start && t < i.start + i.duration);
+      if (!vc) continue;
+      const lt = t - vc.start + (vc.offset || 0);
+      const lo = LUT_PRESETS.find((l) => l.id === vc.lut);
+      if (lo && lo.id !== "none") activeLut = lo.name;
+      ctx.save();
+      ctx.filter = getFilter(vc);
+      ctx.globalAlpha = (vc.opacity ?? 100) / 100;
+      const sc = (vc.scale ?? 100) / 100;
+      if (sc !== 1) { ctx.translate(w / 2, h / 2); ctx.scale(sc, sc); ctx.translate(-w / 2, -h / 2); }
+      const asset = state.assets.find((a) => a.id === vc.assetId);
+      const media = asset ? mediaElements.get(asset.id) : null;
+      if (media && media.type === "video" && media.el.readyState >= 2) {
+        if (Math.abs(media.el.currentTime - lt) > 0.15) { try { media.el.currentTime = lt; } catch {} }
+        const s = Math.max(w / media.el.videoWidth, h / media.el.videoHeight);
+        ctx.drawImage(media.el, (w - media.el.videoWidth * s) / 2, (h - media.el.videoHeight * s) / 2, media.el.videoWidth * s, media.el.videoHeight * s);
+      } else if (media && media.type === "image") {
+        const s = Math.max(w / media.el.naturalWidth, h / media.el.naturalHeight);
+        ctx.drawImage(media.el, (w - media.el.naturalWidth * s) / 2, (h - media.el.naturalHeight * s) / 2, media.el.naturalWidth * s, media.el.naturalHeight * s);
+      } else {
+        drawScene(asset?.scene || "studio", lt, w, h);
       }
+      ctx.restore();
     }
 
-    const v2 = state.tracks.find((tr) => tr.id === "V2");
-    if (v2 && !v2.hidden) state.items.filter((i) => i.trackId === "V2" && t >= i.start && t < i.start + i.duration).forEach((mg) => drawMG(mg, t - mg.start, w, h));
+    // V4 Motion Graphics
+    const v4 = state.tracks.find((tr) => tr.id === "V4");
+    if (v4 && !v4.hidden) {
+      state.items.filter((i) => i.trackId === "V4" && t >= i.start && t < i.start + i.duration).forEach((mg) => drawMG(mg, t - mg.start, w, h));
+    }
 
-    const c1 = state.tracks.find((tr) => tr.id === "C1");
-    if (state.showCaptions && c1 && !c1.hidden) {
-      const cap = state.items.find((i) => i.trackId === "C1" && t >= i.start && t < i.start + i.duration);
-      if (cap) drawCaption(cap, t - cap.start, w, h);
+    // Speech-bound Transcript Captions
+    if (state.showCaptions) {
+      const seg = state.transcript.find((s) => t >= s.start && t < s.end);
+      if (seg) drawTranscriptCaption(seg, t - seg.start, w, h);
     }
 
     ctx.restore();
@@ -296,13 +409,12 @@
     else if (rafId) cancelAnimationFrame(rafId);
   }
 
-  // ===================== UI RENDERING =====================
+  // ===================== PANELS =====================
   function renderAIPanel() {
     $("ai-welcome-title").textContent = `What do you want to do with 《${state.name}》?`;
     const hasChat = state.chat.length > 0;
     $("ai-welcome").classList.toggle("hidden", hasChat);
     $("ai-thread").classList.toggle("hidden", !hasChat);
-
     if (!hasChat) {
       $("skill-grid").innerHTML = AI_SKILLS.map((s, idx) => `
         <div class="skill-card" data-skill-idx="${idx}">
@@ -311,8 +423,7 @@
           ${s.badge ? `<span class="skill-badge">${s.badge}</span>` : ""}
         </div>`).join("");
     } else {
-      const box = $("chat-messages");
-      box.innerHTML = state.chat.map((m) => `
+      $("chat-messages").innerHTML = state.chat.map((m) => `
         <div class="msg ${m.role}">
           ${m.tool ? `<div class="tool-call-pill">✓ mcp:${escapeHtml(m.tool)}</div>` : ""}
           <div>${m.text}</div>
@@ -321,10 +432,10 @@
     }
   }
 
-  function renderMediaPool() {
+  function renderMediaAndTranscript() {
     const q = ($("media-search").value || "").toLowerCase();
     const list = state.assets.filter((a) => !q || a.name.toLowerCase().includes(q));
-    $("media-count").textContent = `${list.length} item${list.length === 1 ? "" : "s"}`;
+    $("media-count").textContent = `${list.length} items`;
     $("media-grid").innerHTML = list.map((a) => `
       <div class="pool-card" data-add-asset="${a.id}" title="Click to add to timeline">
         <div class="pool-thumb" style="background:linear-gradient(135deg,${a.color || "#333"}66,#141416)">
@@ -346,12 +457,25 @@
         <span style="color:var(--accent);font-weight:700;">+</span>
       </div>`).join("");
 
+    $("sfx-list").innerHTML = SFX_LIBRARY.map((s) => `
+      <div class="lib-card" data-add-sfx="${s.id}">
+        <div class="lib-info"><div class="lib-name">${escapeHtml(s.name)}</div><div class="lib-sub">${escapeHtml(s.sub)}</div></div>
+        <span style="color:#2dd4bf;font-weight:700;">+</span>
+      </div>`).join("");
+
+    // Word-level Transcript Editor
     $("toggle-captions").checked = state.showCaptions;
     $("toggle-bilingual").checked = state.bilingual;
-    $("caption-list").innerHTML = state.items.filter((i) => i.type === "caption").sort((a, b) => a.start - b.start).map((c) => `
-      <div class="cap-item" data-jump-time="${c.start}" data-select-clip="${c.id}">
-        <div class="cap-tc">${fmtTC(c.start)} → ${fmtTC(c.start + c.duration)}</div>
-        <div class="cap-txt">${escapeHtml(c.text)}</div>
+    $("caption-style-select").value = state.captionStyle;
+    $("transcript-words").innerHTML = state.transcript.map((seg) => `
+      <div class="speaker-block">
+        <div class="speaker-head">
+          <span class="speaker-name">${escapeHtml(seg.speaker)}</span>
+          <span class="jump-seg" data-jump="${seg.start}" style="cursor:pointer;">${fmtTC(seg.start)} → ${fmtTC(seg.end)}</span>
+        </div>
+        <div class="word-flow">
+          ${seg.words.map((w) => `<span class="t-word ${w.filler ? "filler" : ""} ${w.cut ? "cut" : ""}" data-seg="${seg.id}" data-word="${w.id}" title="Click to toggle cut">${escapeHtml(w.text)}</span>`).join("")}
+        </div>
       </div>`).join("");
   }
 
@@ -361,11 +485,11 @@
 
     $("track-headers").innerHTML = `<div class="tc-corner" id="tc-corner">${fmtTC(state.playhead)}</div>` +
       state.tracks.map((tr) => `
-        <div class="track-header">
+        <div class="track-header" title="${tr.badge} · ${tr.label}">
           <span class="trk-badge ${tr.type}">${tr.badge}</span>
           <div class="trk-btns">
-            <button class="trk-btn ${tr.locked ? "on" : ""}" data-trk-act="lock" data-trk="${tr.id}" title="Lock">🔒</button>
-            <button class="trk-btn ${tr.hidden ? "on" : ""}" data-trk-act="hide" data-trk="${tr.id}" title="Hide">👁</button>
+            <button class="trk-btn ${tr.locked ? "on" : ""}" data-trk-act="lock" data-trk="${tr.id}">🔒</button>
+            <button class="trk-btn ${tr.hidden ? "on" : ""}" data-trk-act="hide" data-trk="${tr.id}">👁</button>
           </div>
         </div>`).join("");
 
@@ -381,7 +505,6 @@
              data-clip-id="${c.id}" style="left:${c.start * pxPerSec}px;width:${Math.max(24, c.duration * pxPerSec)}px">
           <div class="clip-handle left" data-handle="left"></div>
           <div class="clip-title">${escapeHtml(c.name || c.headline || "Clip")}</div>
-          <div class="clip-sub">${escapeHtml(c.type === "caption" ? c.text : `${c.duration.toFixed(1)}s`)}</div>
           <div class="clip-handle right" data-handle="right"></div>
         </div>`).join("");
       return `<div class="track-lane" data-track-id="${tr.id}">${clips}</div>`;
@@ -400,142 +523,72 @@
     $("insp-exposure").value = clip.exposure || 0; $("insp-exposure-val").textContent = clip.exposure || 0;
     $("insp-contrast").value = clip.contrast || 0; $("insp-contrast-val").textContent = clip.contrast || 0;
     $("insp-saturation").value = clip.saturation || 0; $("insp-saturation-val").textContent = clip.saturation || 0;
-    const isTxt = clip.type === "mg" || clip.type === "caption";
-    $("insp-text-section").classList.toggle("hidden", !isTxt);
-    if (isTxt) {
-      $("insp-headline").value = clip.type === "caption" ? (clip.text || "") : (clip.headline || "");
-      $("insp-subtext").value = clip.type === "caption" ? (clip.zh || "") : (clip.subtext || "");
+    $("insp-text-section").classList.toggle("hidden", clip.type !== "mg");
+    if (clip.type === "mg") {
+      $("insp-headline").value = clip.headline || "";
+      $("insp-subtext").value = clip.subtext || "";
     }
   }
 
-  function splitClipAt(clipId, splitTime) {
-    const idx = state.items.findIndex((i) => i.id === clipId);
-    if (idx === -1) return false;
-    const c = state.items[idx];
-    if (splitTime <= c.start + 0.2 || splitTime >= c.start + c.duration - 0.2) return false;
-    snapshotUndo();
-    const leftDur = splitTime - c.start;
-    const right = { ...JSON.parse(JSON.stringify(c)), id: `clip-${Date.now()}`, start: splitTime, duration: c.duration - leftDur, offset: (c.offset || 0) + leftDur };
-    c.duration = leftDur;
-    state.items.splice(idx + 1, 0, right);
-    state.selectedItemId = right.id;
-    renderAll();
-    return true;
+  // ===================== NLE HANDOFF EXPORTS (FCPXML, SRT, JSON, WEBM) =====================
+  function downloadText(filename, content, mime = "text/plain") {
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob([content], { type: mime }));
+    a.download = filename;
+    a.click();
   }
 
-  // ===================== AI AGENT EXECUTOR =====================
-  function runAgent(raw) {
-    const text = raw.trim();
-    if (!text) return;
-    state.chat.push({ role: "user", text: escapeHtml(text) });
-    const q = text.toLowerCase();
-    let tool = "edit_project";
-    let reply = "";
-
-    if (q.includes("split") || q.includes("/split")) {
-      const target = state.items.find((i) => i.id === state.selectedItemId && state.playhead > i.start && state.playhead < i.start + i.duration)
-        || state.items.find((i) => i.trackId === "V1" && state.playhead > i.start && state.playhead < i.start + i.duration);
-      tool = "split_item";
-      reply = (target && splitClipAt(target.id, state.playhead))
-        ? `Split <strong>${escapeHtml(target.name)}</strong> at <code>${fmtTC(state.playhead)}</code>.`
-        : "Place the playhead inside a clip first and I'll split it immediately.";
-    } else if (q.includes("seedance") || q.includes("b-roll")) {
-      snapshotUndo();
-      const endT = state.items.filter((i) => i.trackId === "V1").reduce((m, c) => Math.max(m, c.start + c.duration), 0);
-      const id = `clip-gen-${Date.now()}`;
-      state.items.push({ id, trackId: "V1", assetId: "asset-outro", type: "video", name: "Seedance 2.5 Gen.mp4", start: endT, duration: 5, offset: 0, opacity: 100, scale: 100, lut: "aces-cinematic", exposure: 2, contrast: 8, saturation: 12 });
-      state.selectedItemId = id; state.playhead = endT;
-      tool = "submit_video";
-      reply = `Generated a 5s <strong>Seedance 2.5</strong> clip and placed it on <code>V1</code> at <code>${fmtTC(endT)}</code>.`;
-    } else if (q.includes("9:16") || q.includes("vertical")) {
-      snapshotUndo(); state.aspect = "9:16";
-      if (q.includes("vintage")) state.items.filter((i) => i.type === "video").forEach((c) => { c.lut = "dg-vintage"; });
-      if (q.includes("caption")) state.showCaptions = true;
-      tool = "edit_project";
-      reply = "Reframed sequence to <strong>9:16 Vertical (1080×1920)</strong> and updated timeline styling.";
-    } else if (q.includes("lut") || q.includes("vintage") || q.includes("cinematic") || q.includes("clean") || q.includes("moody")) {
-      snapshotUndo();
-      const lutId = q.includes("vintage") ? "dg-vintage" : q.includes("clean") ? "dg-clean" : q.includes("moody") ? "sf-moody" : "aces-cinematic";
-      const lo = LUT_PRESETS.find((l) => l.id === lutId);
-      state.items.filter((i) => i.type === "video").forEach((c) => { c.lut = lutId; });
-      if (q.includes("title")) {
-        state.items.push({ id: `clip-mg-${Date.now()}`, trackId: "V2", type: "mg", name: "Hero Title Card", start: state.playhead, duration: 4, offset: 0, opacity: 100, scale: 100, mgStyle: "title-card", headline: "CHATCUT FILM", subtext: lo.name, lut: "none" });
-      }
-      tool = "edit_item";
-      reply = `Applied <strong>${lo.name}</strong> across all V1 video clips via Flux Color.`;
-    } else if (q.includes("kpi") || q.includes("lower third") || q.includes("motion") || q.includes("avatar")) {
-      snapshotUndo();
-      const tpl = q.includes("kpi") ? MG_TEMPLATES[2] : MG_TEMPLATES[0];
-      const mg = { id: `clip-mg-${Date.now()}`, trackId: "V2", type: "mg", name: tpl.name, start: state.playhead, duration: 4, offset: 0, opacity: 100, scale: 100, mgStyle: tpl.style, headline: q.includes("avatar") ? "AI PRESENTER" : tpl.headline, subtext: tpl.subtext, lut: "none" };
-      state.items.push(mg); state.selectedItemId = mg.id;
-      tool = "manage_template";
-      reply = `Added <strong>${tpl.name}</strong> on track <code>V2</code> at <code>${fmtTC(state.playhead)}</code>.`;
-    } else if (q.includes("caption") || q.includes("bilingual")) {
-      snapshotUndo(); state.showCaptions = true; state.bilingual = true;
-      tool = "edit_captions";
-      reply = "Enabled <strong>Bilingual Sync (EN + ZH)</strong> speech-bound captions on track <code>C1</code>.";
-    } else if (q.includes("ripple") || q.includes("gap")) {
-      snapshotUndo();
-      let cur = 0;
-      state.items.filter((i) => i.trackId === "V1").sort((a, b) => a.start - b.start).forEach((c) => { c.start = cur; cur += c.duration; });
-      tool = "edit_track";
-      reply = `Ripple-closed all gaps on <code>V1</code> (total: <strong>${cur.toFixed(1)}s</strong>).`;
-    } else if (q.includes("marker") || q.includes("audit") || q.includes("pacing")) {
-      snapshotUndo();
-      state.markers.push({ id: `m-${Date.now()}`, time: state.playhead, label: "Hook Beat" });
-      tool = "manage_markers";
-      reply = `Analyzed pacing and added a beat marker at <code>${fmtTC(state.playhead)}</code>.`;
-    } else if (q.includes("export")) {
-      tool = "export"; reply = "Opened Export dialog to render your WebM video.";
-      $("export-modal").classList.remove("hidden");
-    } else {
-      tool = "read_project";
-      reply = `Done! Try typing <code>/</code> for quick skills or ask me to <em>split</em>, <em>apply vintage LUT</em>, <em>add KPI card</em>, <em>generate Seedance 2.5 B-roll</em>, <em>switch to 9:16</em>, or <em>export</em>.`;
-    }
-    state.chat.push({ role: "agent", tool, text: reply });
-    renderAll();
+  function exportFCPXML() {
+    const base = ($("export-filename").value.trim() || "chatcut-export");
+    const totalFrames = Math.round(getTotalDuration() * FPS);
+    const clipsXml = state.items.map((c, idx) => `
+      <clip name="${escapeHtml(c.name)}" offset="${Math.round(c.start * FPS)}/${FPS}s" duration="${Math.round(c.duration * FPS)}/${FPS}s" lane="${c.trackId}">
+        <note>ChatCut Track ${c.trackId} | LUT: ${c.lut || "none"}</note>
+      </clip>`).join("");
+    const xml = `<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE fcpxml>
+<fcpxml version="1.10">
+  <resources>
+    <format id="r1" name="FFVideoFormat1080p30" frameDuration="1/${FPS}s" width="${canvas.width}" height="${canvas.height}"/>
+  </resources>
+  <library>
+    <event name="${escapeHtml(state.name)}">
+      <project name="${escapeHtml(state.name)}">
+        <sequence format="r1" duration="${totalFrames}/${FPS}s">
+          <spine>${clipsXml}
+          </spine>
+        </sequence>
+      </project>
+    </event>
+  </library>
+</fcpxml>`;
+    downloadText(`${base}.fcpxml`, xml, "application/xml");
   }
 
-  function handleFiles(files) {
-    for (const file of files) {
-      const url = URL.createObjectURL(file);
-      const id = `asset-${Date.now()}-${Math.floor(Math.random() * 999)}`;
-      if (file.type.startsWith("video/")) {
-        const v = document.createElement("video"); v.src = url; v.preload = "auto"; v.playsInline = true;
-        v.onloadedmetadata = () => {
-          const dur = Math.max(1, Math.min(30, v.duration || 6));
-          mediaElements.set(id, { el: v, type: "video", url, duration: dur });
-          addUploaded({ id, name: file.name, type: "video", duration: dur, color: "#3b82f6" });
-        };
-      } else if (file.type.startsWith("image/")) {
-        const img = new Image(); img.src = url;
-        img.onload = () => { mediaElements.set(id, { el: img, type: "image", url, duration: 5 }); addUploaded({ id, name: file.name, type: "image", duration: 5, color: "#a855f7" }); };
-      } else if (file.type.startsWith("audio/")) {
-        const a = document.createElement("audio"); a.src = url;
-        a.onloadedmetadata = () => { const dur = Math.max(2, Math.min(60, a.duration || 10)); mediaElements.set(id, { el: a, type: "audio", url, duration: dur }); addUploaded({ id, name: file.name, type: "audio", duration: dur, color: "#10b981" }); };
-      }
-    }
-  }
-  function addUploaded(asset) {
-    snapshotUndo();
-    state.assets.push(asset);
-    const trackId = asset.type === "audio" ? "A1" : "V1";
-    const endT = state.items.filter((i) => i.trackId === trackId).reduce((m, c) => Math.max(m, c.start + c.duration), 0);
-    const clip = { id: `clip-${Date.now()}`, trackId, assetId: asset.id, type: asset.type === "audio" ? "audio" : "video", name: asset.name, start: endT, duration: asset.duration, offset: 0, opacity: 100, scale: 100, lut: "none", exposure: 0, contrast: 0, saturation: 0 };
-    state.items.push(clip); state.selectedItemId = clip.id; state.playhead = endT;
-    renderAll();
+  function exportSRT() {
+    const base = ($("export-filename").value.trim() || "chatcut-export");
+    const srt = state.transcript.map((seg, i) => {
+      const txt = seg.words.filter((w) => !w.cut).map((w) => w.text).join(" ");
+      return `${i + 1}\n${fmtSrtTime(seg.start)} --> ${fmtSrtTime(seg.end)}\n${txt}${state.bilingual && seg.zh ? "\n" + seg.zh : ""}\n`;
+    }).join("\n");
+    downloadText(`${base}.srt`, srt, "text/plain");
   }
 
-  function startExport() {
-    const filename = ($("export-filename").value.trim() || "chatcut-export.webm").replace(/\.webm$/i, "") + ".webm";
+  function exportProjectJSON() {
+    const base = ($("export-filename").value.trim() || "chatcut-export");
+    downloadText(`${base}.chatcut.json`, JSON.stringify({ schemaVersion: 72, exportedAt: new Date().toISOString(), project: state }, null, 2), "application/json");
+  }
+
+  function startExportWebM() {
+    const base = ($("export-filename").value.trim() || "chatcut-export").replace(/\.webm$/i, "");
     const total = getTotalDuration(); setPlaying(false); state.playhead = 0; renderFrame();
     const chunks = [];
     const rec = new MediaRecorder(canvas.captureStream(FPS), { mimeType: MediaRecorder.isTypeSupported("video/webm;codecs=vp9") ? "video/webm;codecs=vp9" : "video/webm" });
     rec.ondataavailable = (e) => { if (e.data.size) chunks.push(e.data); };
     rec.onstop = () => {
       const blob = new Blob(chunks, { type: "video/webm" });
-      const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = filename; a.click();
-      $("export-status").textContent = `Downloaded ${filename} (${(blob.size / 1048576).toFixed(2)} MB)`;
+      const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = `${base}.webm`; a.click();
+      $("export-status").textContent = `Downloaded ${base}.webm (${(blob.size / 1048576).toFixed(2)} MB)`;
     };
     $("export-progress-wrap").classList.remove("hidden");
     rec.start();
@@ -549,11 +602,131 @@
     })(t0);
   }
 
+  // ===================== ACTIONS & AI AGENT =====================
+  function removeFillers() {
+    snapshotUndo();
+    let count = 0;
+    state.transcript.forEach((seg) => seg.words.forEach((w) => { if (w.filler && !w.cut) { w.cut = true; count++; } }));
+    renderAll();
+    return count;
+  }
+
+  function splitClipAt(clipId, splitTime) {
+    const idx = state.items.findIndex((i) => i.id === clipId); if (idx === -1) return false;
+    const c = state.items[idx];
+    if (splitTime <= c.start + 0.2 || splitTime >= c.start + c.duration - 0.2) return false;
+    snapshotUndo();
+    const leftDur = splitTime - c.start;
+    const right = { ...JSON.parse(JSON.stringify(c)), id: `clip-${Date.now()}`, start: splitTime, duration: c.duration - leftDur, offset: (c.offset || 0) + leftDur };
+    c.duration = leftDur; state.items.splice(idx + 1, 0, right); state.selectedItemId = right.id;
+    renderAll(); return true;
+  }
+
+  function runAgent(raw) {
+    const text = raw.trim(); if (!text) return;
+    state.chat.push({ role: "user", text: escapeHtml(text) });
+    const q = text.toLowerCase();
+    let tool = "edit_project"; let reply = "";
+
+    if (q.includes("filler") || q.includes("dead air") || q.includes("clean")) {
+      const n = removeFillers();
+      state.showCaptions = true; state.captionStyle = "hormozi";
+      tool = "clean_script";
+      reply = `Removed <strong>${n} filler words &amp; pauses</strong> (<code>um</code>, <code>uh</code>, <code>like</code>, <code>[pause 1.4s]</code>) and smoothed audio cuts.`;
+    } else if (q.includes("xml")) {
+      tool = "export"; exportFCPXML();
+      reply = "Exported editable multi-track <strong>FCPXML (.fcpxml)</strong> for Premiere Pro, DaVinci Resolve &amp; Final Cut Pro.";
+    } else if (q.includes("srt")) {
+      tool = "export"; exportSRT();
+      reply = "Exported time-synced <strong>.srt</strong> subtitles from your active transcript.";
+    } else if (q.includes("seedance") || q.includes("b-roll")) {
+      snapshotUndo();
+      const id = `clip-gen-${Date.now()}`;
+      state.items.push({ id, trackId: "V2", assetId: "asset-product", type: "gen", name: "Seedance 2.5 Gen.mp4", start: state.playhead, duration: 5, offset: 0, opacity: 100, scale: 100, lut: "aces-cinematic" });
+      state.selectedItemId = id; tool = "submit_video";
+      reply = `Generated 5s <strong>Seedance 2.5</strong> cutaway B-roll on <code>V2</code> at <code>${fmtTC(state.playhead)}</code>.`;
+    } else if (q.includes("sfx") || q.includes("whoosh") || q.includes("voice") || q.includes("duck")) {
+      snapshotUndo();
+      state.items.push({ id: `clip-sfx-${Date.now()}`, trackId: "A2", type: "sfx", name: "Cinematic Whoosh.wav", start: state.playhead, duration: 1.4, offset: 0 });
+      tool = "submit_sound";
+      reply = `Added <strong>Cinematic Whoosh</strong> SFX on <code>A2</code> with auto-ducking enabled on <code>A1</code>.`;
+    } else if (q.includes("split")) {
+      const t = state.items.find((i) => i.id === state.selectedItemId && state.playhead > i.start && state.playhead < i.start + i.duration)
+        || state.items.find((i) => i.trackId === "V1" && state.playhead > i.start && state.playhead < i.start + i.duration);
+      tool = "split_item";
+      reply = (t && splitClipAt(t.id, state.playhead)) ? `Split <strong>${escapeHtml(t.name)}</strong> at <code>${fmtTC(state.playhead)}</code>.` : "Move the playhead inside a clip to split it.";
+    } else if (q.includes("9:16") || q.includes("vertical")) {
+      snapshotUndo(); state.aspect = "9:16";
+      if (q.includes("vintage")) state.items.filter((i) => i.trackId === "V1").forEach((c) => { c.lut = "dg-vintage"; });
+      tool = "edit_project";
+      reply = "Reframed project to <strong>9:16 Vertical (1080×1920)</strong> for Shorts/Reels.";
+    } else if (q.includes("lut") || q.includes("vintage") || q.includes("cinematic") || q.includes("moody")) {
+      snapshotUndo();
+      const lid = q.includes("vintage") ? "dg-vintage" : q.includes("moody") ? "sf-moody" : "aces-cinematic";
+      const lo = LUT_PRESETS.find((l) => l.id === lid);
+      state.items.filter((i) => i.trackId === "V1" || i.trackId === "V2").forEach((c) => { c.lut = lid; });
+      if (q.includes("title")) state.items.push({ id: `clip-mg-${Date.now()}`, trackId: "V4", type: "mg", name: "Hero Title Card", start: state.playhead, duration: 4, offset: 0, opacity: 100, scale: 100, x: 0.5, y: 0.44, mgStyle: "title-card", headline: "CHATCUT FILM", subtext: lo.name, lut: "none" });
+      tool = "edit_item";
+      reply = `Applied <strong>${lo.name}</strong> color grade across video layers.`;
+    } else if (q.includes("kpi") || q.includes("lower") || q.includes("motion") || q.includes("avatar")) {
+      snapshotUndo();
+      const tpl = q.includes("kpi") ? MG_TEMPLATES[2] : MG_TEMPLATES[0];
+      const mg = { id: `clip-mg-${Date.now()}`, trackId: "V4", type: "mg", name: tpl.name, start: state.playhead, duration: 4, offset: 0, opacity: 100, scale: 100, x: 0.5, y: tpl.style === "kpi" ? 0.2 : 0.78, mgStyle: tpl.style, headline: q.includes("avatar") ? "AI PRESENTER" : tpl.headline, subtext: tpl.subtext, lut: "none" };
+      state.items.push(mg); state.selectedItemId = mg.id; tool = "manage_template";
+      reply = `Placed editable <strong>${tpl.name}</strong> on <code>V4</code>. Drag it directly in the Viewer to reposition!`;
+    } else if (q.includes("caption") || q.includes("bilingual")) {
+      snapshotUndo(); state.showCaptions = true; state.bilingual = true; tool = "edit_captions";
+      reply = "Enabled <strong>Bilingual Sync (EN + ZH)</strong> word-timed captions.";
+    } else if (q.includes("ripple") || q.includes("gap")) {
+      snapshotUndo(); let cur = 0;
+      state.items.filter((i) => i.trackId === "V1").sort((a, b) => a.start - b.start).forEach((c) => { c.start = cur; cur += c.duration; });
+      tool = "edit_track";
+      reply = `Ripple-closed all gaps on <code>V1</code>.`;
+    } else if (q.includes("marker") || q.includes("audit") || q.includes("pacing")) {
+      snapshotUndo(); state.markers.push({ id: `m-${Date.now()}`, time: state.playhead, label: "Hook Beat" });
+      tool = "manage_markers";
+      reply = `Added a pacing chapter marker at <code>${fmtTC(state.playhead)}</code>.`;
+    } else if (q.includes("export")) {
+      tool = "export"; reply = "Opened Export &amp; NLE Handoff dialog (WebM, FCPXML, SRT, JSON).";
+      $("export-modal").classList.remove("hidden");
+    } else {
+      tool = "read_project";
+      reply = `Try <code>/remove-fillers</code>, <code>/b-roll</code>, <code>/kpi-card</code>, <code>/xml-export</code>, <code>/srt-export</code>, or click any word in the <strong>Transcript</strong> tab to cut it!`;
+    }
+    state.chat.push({ role: "agent", tool, text: reply });
+    renderAll();
+  }
+
+  function handleFiles(files) {
+    for (const file of files) {
+      const url = URL.createObjectURL(file);
+      const id = `asset-${Date.now()}-${Math.floor(Math.random() * 999)}`;
+      if (file.type.startsWith("video/")) {
+        const v = document.createElement("video"); v.src = url; v.preload = "auto"; v.playsInline = true;
+        v.onloadedmetadata = () => { const dur = Math.max(1, Math.min(30, v.duration || 6)); mediaElements.set(id, { el: v, type: "video", url, duration: dur }); addUploaded({ id, name: file.name, type: "video", duration: dur, color: "#3b82f6" }); };
+      } else if (file.type.startsWith("image/")) {
+        const img = new Image(); img.src = url;
+        img.onload = () => { mediaElements.set(id, { el: img, type: "image", url, duration: 5 }); addUploaded({ id, name: file.name, type: "image", duration: 5, color: "#ec4899" }); };
+      } else if (file.type.startsWith("audio/")) {
+        const a = document.createElement("audio"); a.src = url;
+        a.onloadedmetadata = () => { const dur = Math.max(2, Math.min(60, a.duration || 10)); mediaElements.set(id, { el: a, type: "audio", url, duration: dur }); addUploaded({ id, name: file.name, type: "audio", duration: dur, color: "#10b981" }); };
+      }
+    }
+  }
+  function addUploaded(asset) {
+    snapshotUndo(); state.assets.push(asset);
+    const trackId = asset.type === "audio" ? "A1" : asset.type === "image" ? "V3" : "V1";
+    const endT = state.items.filter((i) => i.trackId === trackId).reduce((m, c) => Math.max(m, c.start + c.duration), 0);
+    const clip = { id: `clip-${Date.now()}`, trackId, assetId: asset.id, type: asset.type, name: asset.name, start: endT, duration: asset.duration, offset: 0, opacity: 100, scale: 100, lut: "none", exposure: 0, contrast: 0, saturation: 0 };
+    state.items.push(clip); state.selectedItemId = clip.id; state.playhead = endT;
+    renderAll();
+  }
+
   function renderAll() {
     $("project-name-input").value = state.name;
     syncCanvasResolution();
     renderAIPanel();
-    renderMediaPool();
+    renderMediaAndTranscript();
     renderTimeline();
     renderInspector();
     renderFrame();
@@ -562,13 +735,11 @@
   function wire() {
     $("btn-collapse-nav").onclick = () => document.querySelector(".workspace-grid").classList.toggle("nav-collapsed");
     $("project-name-input").oninput = (e) => { state.name = e.target.value; $("ai-welcome-title").textContent = `What do you want to do with 《${state.name}》?`; };
-    $("btn-undo").onclick = undo;
-    $("btn-redo").onclick = redo;
+    $("btn-undo").onclick = undo; $("btn-redo").onclick = redo;
     $("btn-toggle-inspector").onclick = () => $("inspector-drawer").classList.toggle("hidden");
     $("insp-close").onclick = () => $("inspector-drawer").classList.add("hidden");
     $("aspect-select").onchange = (e) => { snapshotUndo(); state.aspect = e.target.value; renderAll(); };
 
-    // Left Nav Recents & New Project
     $("nav-new-project").onclick = () => { state = createProject("demo"); state.items = []; state.chat = []; renderAll(); };
     $("recents-list").addEventListener("click", (e) => {
       const btn = e.target.closest("[data-load-proj]"); if (!btn) return;
@@ -577,7 +748,7 @@
       state = createProject(btn.dataset.loadProj); renderAll();
     });
 
-    // AI Panel: New Chat, Skill Cards, Slash Menu, Composer
+    // AI Panel
     $("btn-new-chat").onclick = () => { state.chat = []; renderAIPanel(); };
     $("skill-grid").addEventListener("click", (e) => {
       const card = e.target.closest("[data-skill-idx]"); if (!card) return;
@@ -588,29 +759,20 @@
       sm.innerHTML = SLASH_COMMANDS.map((c) => `<button class="slash-item" data-slash="${c.cmd}"><span>${c.desc}</span><span class="slash-cmd">${c.cmd}</span></button>`).join("");
     };
     $("btn-slash-trigger").onclick = () => $("btn-more-skills").click();
-    $("slash-menu").addEventListener("click", (e) => {
-      const it = e.target.closest("[data-slash]"); if (!it) return;
-      $("slash-menu").classList.add("hidden");
-      runAgent(it.dataset.slash);
-    });
-    $("chat-input").addEventListener("input", (e) => {
-      if (e.target.value === "/") $("btn-more-skills").click();
-      else $("slash-menu").classList.add("hidden");
-    });
-    $("chat-input").addEventListener("keydown", (e) => {
-      if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); $("chat-form").requestSubmit(); }
-    });
+    $("slash-menu").addEventListener("click", (e) => { const it = e.target.closest("[data-slash]"); if (!it) return; $("slash-menu").classList.add("hidden"); runAgent(it.dataset.slash); });
+    $("chat-input").addEventListener("input", (e) => { if (e.target.value === "/") $("btn-more-skills").click(); else $("slash-menu").classList.add("hidden"); });
+    $("chat-input").addEventListener("keydown", (e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); $("chat-form").requestSubmit(); } });
     $("chat-form").onsubmit = (e) => { e.preventDefault(); runAgent($("chat-input").value); $("chat-input").value = ""; $("slash-menu").classList.add("hidden"); };
     $("btn-attach-media").onclick = () => $("file-upload").click();
 
-    // Media Pool Tabs & Import
+    // Media / Library / Transcript Tabs
     $("media-tabs").addEventListener("click", (e) => {
       const b = e.target.closest(".tab-btn"); if (!b) return;
       $("media-tabs").querySelectorAll(".tab-btn").forEach((x) => x.classList.remove("active"));
       b.classList.add("active");
       ["pool", "library", "transcript"].forEach((t) => $(`tab-${t}`).classList.toggle("hidden", t !== b.dataset.tab));
     });
-    $("media-search").oninput = renderMediaPool;
+    $("media-search").oninput = renderMediaAndTranscript;
     $("btn-import-media").onclick = () => $("file-upload").click();
     $("file-upload").onchange = (e) => { if (e.target.files.length) handleFiles(e.target.files); e.target.value = ""; };
     $("viewer-stage").ondragover = (e) => e.preventDefault();
@@ -619,29 +781,67 @@
     $("media-grid").addEventListener("click", (e) => {
       const c = e.target.closest("[data-add-asset]"); if (!c) return;
       const a = state.assets.find((x) => x.id === c.dataset.addAsset);
-      if (!a || a.type === "timeline") return;
-      addUploaded(a);
+      if (a && a.type !== "timeline") addUploaded(a);
     });
     $("lut-list").addEventListener("click", (e) => {
       const c = e.target.closest("[data-apply-lut]"); if (!c) return;
-      snapshotUndo(); state.items.filter((i) => i.type === "video").forEach((x) => { x.lut = c.dataset.applyLut; }); renderAll();
+      snapshotUndo(); state.items.filter((i) => i.trackId === "V1" || i.trackId === "V2").forEach((x) => { x.lut = c.dataset.applyLut; }); renderAll();
     });
     $("mg-list").addEventListener("click", (e) => {
       const c = e.target.closest("[data-add-mg]"); if (!c) return;
       const tpl = MG_TEMPLATES.find((m) => m.id === c.dataset.addMg); if (!tpl) return;
       snapshotUndo();
-      const mg = { id: `clip-mg-${Date.now()}`, trackId: "V2", type: "mg", name: tpl.name, start: state.playhead, duration: 4, offset: 0, opacity: 100, scale: 100, mgStyle: tpl.style, headline: tpl.headline, subtext: tpl.subtext, lut: "none" };
+      const mg = { id: `clip-mg-${Date.now()}`, trackId: "V4", type: "mg", name: tpl.name, start: state.playhead, duration: 4, offset: 0, opacity: 100, scale: 100, x: 0.5, y: 0.5, mgStyle: tpl.style, headline: tpl.headline, subtext: tpl.subtext, lut: "none" };
       state.items.push(mg); state.selectedItemId = mg.id; renderAll();
     });
+    $("sfx-list").addEventListener("click", (e) => {
+      const c = e.target.closest("[data-add-sfx]"); if (!c) return;
+      const sfx = SFX_LIBRARY.find((s) => s.id === c.dataset.addSfx); if (!sfx) return;
+      snapshotUndo();
+      const clip = { id: `clip-sfx-${Date.now()}`, trackId: "A2", type: "sfx", name: sfx.name, start: state.playhead, duration: sfx.duration, offset: 0 };
+      state.items.push(clip); state.selectedItemId = clip.id; renderAll();
+    });
+
+    // Word-level Transcript Cutting & Caption Presets
+    $("btn-remove-fillers").onclick = () => removeFillers();
     $("toggle-captions").onchange = (e) => { state.showCaptions = e.target.checked; renderFrame(); };
     $("toggle-bilingual").onchange = (e) => { state.bilingual = e.target.checked; renderFrame(); };
-    $("caption-list").addEventListener("click", (e) => {
-      const it = e.target.closest("[data-jump-time]"); if (!it) return;
-      state.playhead = Number(it.dataset.jumpTime); state.selectedItemId = it.dataset.selectClip; renderAll();
+    $("caption-style-select").onchange = (e) => { state.captionStyle = e.target.value; renderFrame(); };
+    $("transcript-words").addEventListener("click", (e) => {
+      const jmp = e.target.closest("[data-jump]");
+      if (jmp) { state.playhead = Number(jmp.dataset.jump); renderFrame(); return; }
+      const wd = e.target.closest("[data-word]");
+      if (!wd) return;
+      snapshotUndo();
+      const seg = state.transcript.find((s) => s.id === wd.dataset.seg);
+      const word = seg?.words.find((w) => w.id === wd.dataset.word);
+      if (word) { word.cut = !word.cut; state.playhead = seg.start + 0.1; renderAll(); }
     });
-    $("btn-delete-selected").onclick = () => { if (!state.selectedItemId) return; snapshotUndo(); state.items = state.items.filter((i) => i.id !== state.selectedItemId); state.selectedItemId = null; renderAll(); };
 
-    // Inspector bindings
+    // Direct On-Canvas Overlay Dragging in Viewer!
+    canvas.addEventListener("mousedown", (e) => {
+      const rect = canvas.getBoundingClientRect();
+      const cx = ((e.clientX - rect.left) / rect.width) * canvas.width;
+      const cy = ((e.clientY - rect.top) / rect.height) * canvas.height;
+      const hit = [...activeOverlayBoxes].reverse().find(({ box }) => cx >= box.x && cx <= box.x + box.w && cy >= box.y && cy <= box.y + box.h);
+      if (!hit) return;
+      const clip = state.items.find((i) => i.id === hit.clipId); if (!clip) return;
+      state.selectedItemId = clip.id; renderTimeline(); renderInspector(); renderFrame();
+      const sx = e.clientX; const sy = e.clientY; const ox = clip.x ?? 0.5; const oy = clip.y ?? 0.5;
+      let moved = false;
+      const mv = (ev) => {
+        if (!moved && (Math.abs(ev.clientX - sx) > 2 || Math.abs(ev.clientY - sy) > 2)) { snapshotUndo(); moved = true; }
+        if (!moved) return;
+        clip.x = Math.min(0.95, Math.max(0.05, ox + (ev.clientX - sx) / rect.width));
+        clip.y = Math.min(0.95, Math.max(0.05, oy + (ev.clientY - sy) / rect.height));
+        renderFrame();
+      };
+      const up = () => { window.removeEventListener("mousemove", mv); window.removeEventListener("mouseup", up); };
+      window.addEventListener("mousemove", mv); window.addEventListener("mouseup", up);
+    });
+
+    // Inspector & Timeline Wiring
+    $("btn-delete-selected").onclick = () => { if (!state.selectedItemId) return; snapshotUndo(); state.items = state.items.filter((i) => i.id !== state.selectedItemId); state.selectedItemId = null; renderAll(); };
     const bind = (id, fn) => $(id).addEventListener("input", (e) => { const c = state.items.find((i) => i.id === state.selectedItemId); if (!c) return; fn(c, e.target); renderTimeline(); renderInspector(); renderFrame(); });
     bind("insp-name", (c, el) => { c.name = el.value; });
     bind("insp-lut", (c, el) => { c.lut = el.value; });
@@ -650,10 +850,9 @@
     bind("insp-exposure", (c, el) => { c.exposure = Number(el.value); });
     bind("insp-contrast", (c, el) => { c.contrast = Number(el.value); });
     bind("insp-saturation", (c, el) => { c.saturation = Number(el.value); });
-    bind("insp-headline", (c, el) => { if (c.type === "caption") c.text = el.value; else c.headline = el.value; });
-    bind("insp-subtext", (c, el) => { if (c.type === "caption") c.zh = el.value; else c.subtext = el.value; });
+    bind("insp-headline", (c, el) => { c.headline = el.value; });
+    bind("insp-subtext", (c, el) => { c.subtext = el.value; });
 
-    // Timeline controls
     $("btn-play").onclick = () => setPlaying(!isPlaying);
     $("btn-mute-master").onclick = () => { masterMuted = !masterMuted; $("btn-mute-master").textContent = masterMuted ? "🔇" : "🔊"; };
     $("tool-select").onclick = () => { state.tool = "select"; $("tool-select").classList.add("active"); $("tool-blade").classList.remove("active"); renderTimeline(); };
@@ -672,12 +871,7 @@
       renderTimeline(); renderFrame();
     });
 
-    // Ruler scrub
-    const scrub = (cx) => {
-      const r = $("timeline-canvas-wrap").getBoundingClientRect();
-      state.playhead = Math.min(getTotalDuration(), Math.max(0, (cx - r.left) / pxPerSec));
-      renderFrame();
-    };
+    const scrub = (cx) => { const r = $("timeline-canvas-wrap").getBoundingClientRect(); state.playhead = Math.min(getTotalDuration(), Math.max(0, (cx - r.left) / pxPerSec)); renderFrame(); };
     $("time-ruler").addEventListener("mousedown", (e) => {
       scrub(e.clientX);
       const mv = (ev) => scrub(ev.clientX);
@@ -685,18 +879,12 @@
       window.addEventListener("mousemove", mv); window.addEventListener("mouseup", up);
     });
 
-    // Clip drag/trim/blade
     $("track-lanes").addEventListener("mousedown", (e) => {
       const el = e.target.closest(".clip"); if (!el) return;
       const clip = state.items.find((i) => i.id === el.dataset.clipId); if (!clip) return;
-      if (state.tool === "blade") {
-        const r = $("timeline-canvas-wrap").getBoundingClientRect();
-        splitClipAt(clip.id, (e.clientX - r.left) / pxPerSec);
-        return;
-      }
-      state.selectedItemId = clip.id; renderTimeline(); renderInspector();
-      const tr = state.tracks.find((t) => t.id === clip.trackId);
-      if (tr && tr.locked) return;
+      if (state.tool === "blade") { const r = $("timeline-canvas-wrap").getBoundingClientRect(); splitClipAt(clip.id, (e.clientX - r.left) / pxPerSec); return; }
+      state.selectedItemId = clip.id; renderTimeline(); renderInspector(); renderFrame();
+      const tr = state.tracks.find((t) => t.id === clip.trackId); if (tr && tr.locked) return;
       const handle = e.target.dataset.handle;
       const sx = e.clientX; const os = clip.start; const od = clip.duration; const oo = clip.offset || 0;
       let moved = false;
@@ -713,13 +901,15 @@
       window.addEventListener("mousemove", mv); window.addEventListener("mouseup", up);
     });
 
-    // Export
+    // Multi-format Export Modal
     $("btn-export").onclick = () => $("export-modal").classList.remove("hidden");
     $("export-close").onclick = () => $("export-modal").classList.add("hidden");
     $("export-cancel").onclick = () => $("export-modal").classList.add("hidden");
-    $("export-start").onclick = startExport;
+    $("export-start").onclick = startExportWebM;
+    $("export-xml").onclick = exportFCPXML;
+    $("export-srt").onclick = exportSRT;
+    $("export-json").onclick = exportProjectJSON;
 
-    // Keyboard shortcuts
     document.addEventListener("keydown", (e) => {
       if (["INPUT", "TEXTAREA", "SELECT"].includes(document.activeElement.tagName)) return;
       if (e.code === "Space") { e.preventDefault(); setPlaying(!isPlaying); }

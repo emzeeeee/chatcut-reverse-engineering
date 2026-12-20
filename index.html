@@ -8,7 +8,7 @@
 </head>
 <body>
   <div id="app" class="app-shell">
-    <!-- TOP MENU BAR (Exact ChatCut Desktop Chrome) -->
+    <!-- TOP MENU BAR -->
     <header class="menubar">
       <div class="menubar-left">
         <div class="cc-brand">
@@ -59,24 +59,12 @@
         </div>
 
         <div class="nav-group">
-          <button class="nav-item" id="nav-new-project">
-            <span class="nav-ic">📝</span><span>New project</span>
-          </button>
-          <button class="nav-item" id="nav-projects">
-            <span class="nav-ic">📁</span><span>Projects</span>
-          </button>
-          <button class="nav-item" id="nav-assets">
-            <span class="nav-ic">🎞</span><span>My Assets</span>
-          </button>
-          <button class="nav-item" id="nav-scheduled">
-            <span class="nav-ic">🕒</span><span>Scheduled</span>
-          </button>
-          <button class="nav-item" id="nav-analytics">
-            <span class="nav-ic">📊</span><span>Analytics</span>
-          </button>
-          <button class="nav-item" id="nav-connectors">
-            <span class="nav-ic">🔌</span><span>Connectors</span>
-          </button>
+          <button class="nav-item" id="nav-new-project"><span class="nav-ic">📝</span><span>New project</span></button>
+          <button class="nav-item" id="nav-projects"><span class="nav-ic">📁</span><span>Projects</span></button>
+          <button class="nav-item" id="nav-assets"><span class="nav-ic">🎞</span><span>My Assets</span></button>
+          <button class="nav-item" id="nav-scheduled"><span class="nav-ic">🕒</span><span>Scheduled</span></button>
+          <button class="nav-item" id="nav-analytics"><span class="nav-ic">📊</span><span>Analytics</span></button>
+          <button class="nav-item" id="nav-connectors"><span class="nav-ic">🔌</span><span>Connectors</span></button>
         </div>
 
         <div class="nav-section-label">Recents</div>
@@ -91,14 +79,14 @@
             <div class="user-avatar">C</div>
             <div class="user-meta">
               <span class="user-name">Studio User</span>
-              <span class="user-plan">Free · ⚡ 3</span>
+              <span class="user-plan">Free · Manual Free</span>
             </div>
             <a href="docs.html" class="btn-upgrade">Docs</a>
           </div>
         </div>
       </aside>
 
-      <!-- COLUMN 2: FULL-HEIGHT AI CHAT PANEL (EXACT CHATCUT POSITION #2) -->
+      <!-- COLUMN 2: FULL-HEIGHT AI CHAT PANEL -->
       <section class="ai-panel">
         <div class="pane-header">
           <span class="pane-title">AI</span>
@@ -107,22 +95,18 @@
           </div>
         </div>
 
-        <!-- Welcome / Empty State with 2x4 Skill Cards -->
         <div id="ai-welcome" class="ai-welcome">
           <h2 id="ai-welcome-title" class="ai-welcome-title">What do you want to do with 《Untitled Project》?</h2>
           <div class="skill-grid" id="skill-grid"></div>
           <button id="btn-more-skills" class="more-link">More ›</button>
         </div>
 
-        <!-- Active Chat Thread -->
         <div id="ai-thread" class="ai-thread hidden">
           <div id="chat-messages" class="chat-messages"></div>
         </div>
 
-        <!-- Slash Command Popover -->
         <div id="slash-menu" class="slash-menu hidden"></div>
 
-        <!-- Bottom Chat Composer (Exact ChatCut Rounded Box) -->
         <div class="ai-composer-outer">
           <form id="chat-form" class="ai-composer">
             <textarea id="chat-input" rows="2" placeholder="Describe what to create (/ skills, @ refs)"></textarea>
@@ -138,6 +122,7 @@
                   <option value="claude">✦ Claude Sonnet 4</option>
                   <option value="codex">⌘ Codex 0.177</option>
                   <option value="seedance">🎬 Seedance 2.5</option>
+                  <option value="kling">🎥 Kling 4.0</option>
                 </select>
               </div>
               <div class="composer-right">
@@ -150,7 +135,7 @@
         </div>
       </section>
 
-      <!-- COLUMN 3+4: RIGHT WORKSPACE (TOP: MEDIA POOL + VIEWER | BOTTOM: TIMELINE) -->
+      <!-- COLUMN 3+4: RIGHT WORKSPACE -->
       <div class="editor-right-shell">
         <div class="editor-upper">
           <!-- MEDIA POOL / LIBRARY / TRANSCRIPT -->
@@ -183,28 +168,43 @@
               </div>
             </div>
 
-            <!-- Library Tab (LUTs + Motion Graphics) -->
+            <!-- Library Tab (LUTs + Motion Graphics + Stock SFX) -->
             <div id="tab-library" class="media-tab-body hidden">
               <div class="lib-section-label">Film Looks (.cube LUTs)</div>
               <div id="lut-list" class="lib-list"></div>
-              <div class="lib-section-label" style="margin-top:12px;">Motion Graphics (HTML / Remotion)</div>
+              <div class="lib-section-label" style="margin-top:12px;">Motion Graphics (V4)</div>
               <div id="mg-list" class="lib-list"></div>
+              <div class="lib-section-label" style="margin-top:12px;">Sound Effects (A2)</div>
+              <div id="sfx-list" class="lib-list"></div>
             </div>
 
-            <!-- Transcript / Captions Tab -->
+            <!-- Transcript Tab (Word-to-Frame Text Cutting + Filler Removal + Caption Presets) -->
             <div id="tab-transcript" class="media-tab-body hidden">
-              <div class="transcript-controls">
-                <label class="chk-row"><input type="checkbox" id="toggle-captions" checked /> Show Captions</label>
-                <label class="chk-row"><input type="checkbox" id="toggle-bilingual" /> Bilingual (EN+ZH)</label>
+              <div class="transcript-toolbar">
+                <button id="btn-remove-fillers" class="btn-import" style="width:100%;justify-content:center;display:flex;gap:5px;">
+                  ✨ Remove Fillers &amp; Dead Air
+                </button>
+                <div class="transcript-row">
+                  <label class="chk-row"><input type="checkbox" id="toggle-captions" checked /> Captions</label>
+                  <label class="chk-row"><input type="checkbox" id="toggle-bilingual" /> Bilingual</label>
+                </div>
+                <select id="caption-style-select" class="insp-in" title="Caption Style Preset">
+                  <option value="hormozi">Style: Hormozi Pop</option>
+                  <option value="minimal">Style: Minimal Clean</option>
+                  <option value="cinema">Style: Cinema Subtitle</option>
+                  <option value="neon">Style: Neon Glow</option>
+                  <option value="boxed">Style: Boxed Bold</option>
+                </select>
               </div>
-              <div id="caption-list" class="transcript-list"></div>
+              <div class="lib-section-label" style="margin-top:8px;">Click words to strike/cut from timeline</div>
+              <div id="transcript-words" class="transcript-words"></div>
             </div>
           </section>
 
-          <!-- VIEWER PANEL -->
+          <!-- VIEWER PANEL (Direct-Manipulation Canvas Monitor) -->
           <section class="viewer-panel">
             <div class="pane-header">
-              <span class="pane-title">Viewer</span>
+              <span class="pane-title">Viewer <span class="muted" style="font-weight:400;font-size:11px;">· Drag overlays directly</span></span>
               <div class="viewer-meta">
                 <span id="player-res-badge" class="viewer-tag">1920×1080 · 30fps</span>
                 <span id="player-lut-badge" class="viewer-tag accent">LUT: None</span>
@@ -221,13 +221,13 @@
                 </div>
               </div>
 
-              <!-- Collapsible Floating Inspector Drawer (when toggled) -->
+              <!-- Collapsible Floating Inspector Drawer -->
               <div id="inspector-drawer" class="inspector-drawer hidden">
                 <div class="insp-head">
                   <span>Clip Inspector</span>
                   <button id="insp-close" class="icon-btn tiny">✕</button>
                 </div>
-                <div id="inspector-empty" class="insp-empty">Select a clip on the timeline to edit Color, Transform &amp; ONNX AI settings.</div>
+                <div id="inspector-empty" class="insp-empty">Select a clip on the timeline or click an overlay in the Viewer to edit properties.</div>
                 <div id="inspector-controls" class="hidden">
                   <div class="insp-row"><label>Name</label><input id="insp-name" class="insp-in" /></div>
                   <div class="insp-row"><label>LUT</label>
@@ -257,11 +257,11 @@
           </section>
         </div>
 
-        <!-- BOTTOM TIMELINE PANEL (Spans Media Pool + Viewer) -->
+        <!-- BOTTOM MULTI-TRACK TIMELINE (V4 MG, V3 Images, V2 Gen Video, V1 A-Roll, A1 Music, A2 SFX) -->
         <section class="timeline-panel">
           <div class="timeline-bar">
             <div class="tl-bar-left">
-              <button id="btn-add-track-clip" class="icon-btn small" title="Add Motion Graphic">＋</button>
+              <button id="btn-add-track-clip" class="icon-btn small" title="Add Motion Graphic on V4">＋</button>
               <button id="tool-select" class="icon-btn small active" title="Selection Tool (V)">↖</button>
               <button id="tool-blade" class="icon-btn small" title="Blade Tool (B)">✂</button>
               <button id="btn-split-playhead" class="icon-btn small" title="Split at Playhead (S)">⫼</button>
@@ -303,24 +303,40 @@
       </div>
     </div>
 
-    <!-- EXPORT MODAL -->
+    <!-- MULTI-FORMAT EXPORT & NLE HANDOFF MODAL -->
     <div id="export-modal" class="modal-backdrop hidden">
       <div class="modal-card">
         <div class="modal-head">
-          <h3>Export Timeline</h3>
+          <h3>Export &amp; NLE Handoff</h3>
           <button id="export-close" class="icon-btn small">✕</button>
         </div>
         <div class="modal-body">
-          <div class="insp-row"><label>Filename</label><input id="export-filename" class="insp-in" value="chatcut-export.webm" /></div>
-          <div class="insp-row"><label>Format</label><span class="muted">WebM (VP9 · 30fps · Canvas MediaRecorder)</span></div>
+          <div class="insp-row"><label>Filename</label><input id="export-filename" class="insp-in" value="chatcut-export" /></div>
+          <div class="export-formats">
+            <button id="export-start" class="export-option">
+              <strong>🎬 Render Video (.webm)</strong>
+              <span>1080p 30fps live compositor render</span>
+            </button>
+            <button id="export-xml" class="export-option">
+              <strong>📐 Premiere / Resolve / FCPXML (.xml)</strong>
+              <span>Editable multi-track NLE timeline handoff</span>
+            </button>
+            <button id="export-srt" class="export-option">
+              <strong>💬 Standalone Subtitles (.srt)</strong>
+              <span>Time-synced captions exported from transcript</span>
+            </button>
+            <button id="export-json" class="export-option">
+              <strong>📦 ChatCut Project Draft (.chatcut.json)</strong>
+              <span>Schema v72 full project state backup</span>
+            </button>
+          </div>
           <div id="export-progress-wrap" class="progress-wrap hidden">
             <div class="progress-bar"><div id="export-progress-fill" class="progress-fill"></div></div>
             <div id="export-status" class="muted" style="font-size:11.5px;">Rendering…</div>
           </div>
         </div>
         <div class="modal-foot">
-          <button id="export-cancel" class="btn-ghost">Cancel</button>
-          <button id="export-start" class="btn-export">Render &amp; Download</button>
+          <button id="export-cancel" class="btn-ghost">Close</button>
         </div>
       </div>
     </div>

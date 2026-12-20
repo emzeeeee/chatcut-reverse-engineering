@@ -311,13 +311,44 @@ html, body {
 .lib-name { font-size: 11.5px; font-weight: 600; }
 .lib-sub { font-size: 10px; color: var(--text-muted); }
 
-.transcript-controls { display: flex; flex-direction: column; gap: 6px; margin-bottom: 10px; }
-.chk-row { display: flex; align-items: center; gap: 7px; font-size: 11.5px; cursor: pointer; }
-.transcript-list { display: flex; flex-direction: column; gap: 6px; }
-.cap-item { background: var(--bg-card); border: 1px solid var(--border); border-radius: 6px; padding: 7px 9px; cursor: pointer; }
-.cap-item:hover { border-color: var(--accent); }
-.cap-tc { font-size: 10px; color: var(--text-dim); font-family: ui-monospace, monospace; }
-.cap-txt { font-size: 11.5px; margin-top: 2px; }
+.transcript-toolbar { display: flex; flex-direction: column; gap: 7px; }
+.transcript-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.chk-row { display: flex; align-items: center; gap: 6px; font-size: 11.5px; cursor: pointer; }
+.transcript-words { display: flex; flex-direction: column; gap: 8px; margin-top: 4px; }
+.speaker-block { background: var(--bg-card); border: 1px solid var(--border); border-radius: 7px; padding: 8px 9px; }
+.speaker-head { display: flex; justify-content: space-between; font-size: 10px; color: var(--text-dim); margin-bottom: 5px; font-family: ui-monospace, monospace; }
+.speaker-name { color: var(--accent); font-weight: 600; font-family: inherit; }
+.word-flow { display: flex; flex-wrap: wrap; gap: 3px; line-height: 1.6; }
+.t-word {
+  padding: 1px 4px; border-radius: 4px; font-size: 12px; cursor: pointer; transition: background 0.1s;
+}
+.t-word:hover { background: var(--bg-card-hover); }
+.t-word.filler { background: rgba(239, 68, 68, 0.18); color: #fca5a5; border: 1px solid rgba(239, 68, 68, 0.35); }
+.t-word.cut { text-decoration: line-through; opacity: 0.38; color: var(--text-dim); }
+.t-word.active { background: var(--accent-soft); color: #fff; }
+
+.export-formats { display: flex; flex-direction: column; gap: 7px; margin-top: 10px; }
+.export-option {
+  width: 100%; text-align: left; background: var(--bg-card); border: 1px solid var(--border);
+  border-radius: 8px; padding: 9px 11px; color: var(--text); cursor: pointer;
+  display: flex; flex-direction: column; gap: 2px;
+}
+.export-option:hover { border-color: var(--accent); background: var(--bg-card-hover); }
+.export-option strong { font-size: 12px; }
+.export-option span { font-size: 11px; color: var(--text-muted); }
+
+/* Extra track badge colors for V4, V3, V2, V1, A1, A2 */
+.trk-badge.image { background: #ec4899; }
+.trk-badge.gen { background: #0ea5e9; }
+.trk-badge.sfx { background: #14b8a6; }
+.clip.image { background: #592043; border-color: #ec4899; }
+.clip.gen { background: #16445e; border-color: #38bdf8; }
+.clip.sfx { background: #164e4d; border-color: #2dd4bf; }
+
+.timeline-body { flex: 1; display: flex; min-height: 0; overflow-y: auto; overflow-x: hidden; }
+.timeline-panel { height: 270px; flex-shrink: 0; display: flex; flex-direction: column; background: var(--bg-panel); }
+.track-header, .track-lane { height: 36px; }
+.clip { top: 3px; height: 30px; }
 
 /* VIEWER PANEL */
 .viewer-panel { display: flex; flex-direction: column; min-height: 0; background: #131315; }
