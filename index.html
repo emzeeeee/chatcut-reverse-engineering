@@ -1,64 +1,386 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="dark">
+<html lang="en" class="dark" data-chatcut-skin="codex-dark">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>ChatCut Desktop — Technical Reverse-Engineering Specification</title>
+  <title>ChatCut Studio — AI Video Editor</title>
   <link rel="stylesheet" href="styles.css" />
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/highlight.js@11.10.0/styles/github-dark.min.css" id="hljs-theme" />
 </head>
 <body>
-  <header class="topbar">
-    <div class="topbar-left">
-      <button id="menu-toggle" class="icon-btn mobile-only" aria-label="Toggle navigation">☰</button>
-      <a href="#README.md" class="brand">
-        <span class="brand-badge">CC</span>
-        <span class="brand-title">ChatCut Reverse-Engineering Spec</span>
-        <span class="version-pill">v0.12.23</span>
-      </a>
-    </div>
-    <div class="topbar-center">
-      <div class="search-box">
-        <span class="search-icon">⌕</span>
-        <input id="search-input" type="text" placeholder="Search 103 MCP tools, 117 IPC channels, Flux, SQLite, 33 skills… ( / )" autocomplete="off" />
-        <button id="search-clear" class="search-clear hidden" aria-label="Clear search">×</button>
-      </div>
-      <div id="search-results" class="search-results hidden"></div>
-    </div>
-    <div class="topbar-right">
-      <button id="theme-toggle" class="icon-btn" title="Toggle light/dark theme" aria-label="Toggle theme">☀</button>
-    </div>
-  </header>
+  <div id="app" class="app-shell">
+    <!-- Top Application Chrome -->
+    <header class="titlebar">
+      <div class="titlebar-left">
+        <button id="btn-home" class="brand-btn" title="ChatCut Home">
+          <svg class="cc-logo" viewBox="0 0 28 28" fill="none" aria-hidden="true">
+            <rect width="28" height="28" rx="7" fill="url(#ccg)"/>
+            <path d="M13.6 8.2C10.4 8.2 8 10.6 8 14c0 3.4 2.4 5.8 5.6 5.8 1.9 0 3.4-.7 4.4-2l-1.9-1.5c-.6.8-1.4 1.2-2.5 1.2-1.9 0-3.1-1.3-3.1-3.5 0-2.2 1.2-3.5 3.1-3.5 1.1 0 1.9.4 2.5 1.2l1.9-1.5c-1-1.3-2.5-2-4.4-2Z" fill="#fff"/>
+            <circle cx="19.5" cy="14" r="2.2" fill="#fff"/>
+            <defs>
+              <linearGradient id="ccg" x1="0" y1="0" x2="28" y2="28" gradientUnits="userSpaceOnUse">
+                <stop stop-color="#7c5cff"/>
+                <stop offset="0.55" stop-color="#3b82f6"/>
+                <stop offset="1" stop-color="#f43f5e"/>
+              </linearGradient>
+            </defs>
+          </svg>
+          <span class="brand-name">ChatCut</span>
+        </button>
 
-  <div class="layout">
-    <aside id="sidebar" class="sidebar">
-      <div class="sidebar-section-label">SPECIFICATION</div>
-      <nav id="nav-list" class="nav-list"></nav>
-      <div class="sidebar-footer">
-        <div class="stat-grid">
-          <div class="stat"><span class="stat-num">103</span><span class="stat-lbl">MCP Tools</span></div>
-          <div class="stat"><span class="stat-num">117</span><span class="stat-lbl">IPC Channels</span></div>
-          <div class="stat"><span class="stat-num">33</span><span class="stat-lbl">Skills</span></div>
-          <div class="stat"><span class="stat-num">v72</span><span class="stat-lbl">Schema</span></div>
+        <div class="mode-tabs">
+          <button id="tab-home" class="mode-tab">Home</button>
+          <button id="tab-editor" class="mode-tab active">Editor</button>
+        </div>
+
+        <div class="project-pill" id="project-pill">
+          <span class="project-dot"></span>
+          <input id="project-name-input" class="project-name-input" value="Product Launch — Demo Cut" aria-label="Project name" />
+          <span class="schema-tag">v72 · 30fps</span>
         </div>
       </div>
-    </aside>
 
-    <main class="main">
-      <article id="doc-content" class="markdown-body"></article>
-      <footer id="doc-pager" class="doc-pager"></footer>
+      <div class="titlebar-center" id="editor-toolbar">
+        <div class="tool-group">
+          <button id="btn-undo" class="tb-btn" title="Undo (Ctrl+Z)">↶</button>
+          <button id="btn-redo" class="tb-btn" title="Redo (Ctrl+Y)">↷</button>
+        </div>
+        <div class="tool-sep"></div>
+        <div class="tool-group">
+          <button id="tool-select" class="tb-btn active" title="Selection Tool (V)">↖ Select</button>
+          <button id="tool-blade" class="tb-btn" title="Blade / Razor Tool (B)">✂ Blade</button>
+          <button id="btn-split-playhead" class="tb-btn" title="Split at Playhead (S)">⫼ Split</button>
+          <button id="btn-delete-clip" class="tb-btn" title="Delete Selected Clip (Del)">🗑</button>
+        </div>
+        <div class="tool-sep"></div>
+        <div class="tool-group">
+          <button id="btn-snap" class="tb-btn active" title="Toggle Snapping">🧲 Snap</button>
+          <select id="aspect-select" class="tb-select" title="Canvas Aspect Ratio">
+            <option value="16:9">16:9 · 1080p</option>
+            <option value="9:16">9:16 · Vertical</option>
+            <option value="1:1">1:1 · Square</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="titlebar-right">
+        <select id="skin-select" class="tb-select" title="ChatCut Skin">
+          <option value="codex-dark">Codex Dark</option>
+          <option value="davinci-resolve">DaVinci Resolve</option>
+          <option value="adobe-premiere">Premiere Black</option>
+          <option value="ableton-moonlit">Ableton Moonlit</option>
+          <option value="codex-light">Codex Light</option>
+        </select>
+        <a href="docs.html" class="tb-btn" title="View Reverse-Engineering Spec Docs">📄 Spec</a>
+        <button id="btn-export" class="btn-primary">Export</button>
+      </div>
+    </header>
+
+    <!-- HOME / DASHBOARD VIEW -->
+    <section id="view-home" class="home-view hidden">
+      <div class="home-inner">
+        <div class="home-hero">
+          <h1>What are we cutting today?</h1>
+          <p class="home-sub">Prompt the ChatCut Agent to assemble, grade, caption, or generate motion graphics — or drop footage directly into the timeline.</p>
+          <div class="home-composer-wrap">
+            <div class="home-bloom"></div>
+            <div class="home-composer">
+              <textarea id="home-prompt-input" rows="3" placeholder="e.g. Create a 16:9 product promo with a cinematic LUT, animated lower-third title card, and word-synced captions..."></textarea>
+              <div class="home-composer-bar">
+                <div class="composer-chips">
+                  <button class="chip" data-home-prompt="Apply DG - Vintage warm film LUT and add a lower third title">🎬 Film Grade + Title</button>
+                  <button class="chip" data-home-prompt="Switch to 9:16 vertical and generate word-synced captions">📱 9:16 + Captions</button>
+                  <button class="chip" data-home-prompt="Add a kinetic KPI motion graphic card on V2">✨ Motion Graphic</button>
+                </div>
+                <button id="home-prompt-send" class="btn-primary">Open in Editor →</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="home-section">
+          <div class="section-head">
+            <h2>Workflow Skills</h2>
+            <span class="muted">33 built-in agent workflows · Click any card to launch</span>
+          </div>
+          <div class="scenario-grid" id="scenario-grid"></div>
+        </div>
+
+        <div class="home-section">
+          <div class="section-head">
+            <h2>Recent Projects</h2>
+            <button id="btn-new-blank" class="tb-btn">+ Blank Project</button>
+          </div>
+          <div class="projects-grid">
+            <div class="project-card" id="open-demo-project">
+              <div class="project-thumb">
+                <span class="thumb-badge">16:9 · 00:18</span>
+              </div>
+              <div class="project-meta">
+                <div class="project-title">Product Launch — Demo Cut</div>
+                <div class="project-sub">Schema v72 · 5 clips · 2 video tracks · Captions</div>
+              </div>
+            </div>
+            <div class="project-card" id="open-vertical-project">
+              <div class="project-thumb vertical">
+                <span class="thumb-badge">9:16 · 00:12</span>
+              </div>
+              <div class="project-meta">
+                <div class="project-title">Talking Head — Viral Short</div>
+                <div class="project-sub">Schema v72 · 9:16 Vertical · Bilingual Captions</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- EDITOR WORKSPACE VIEW -->
+    <main id="view-editor" class="editor-view">
+      <div class="editor-top">
+        <!-- LEFT PANEL: Media Pool / LUTs / Motion Graphics / Captions -->
+        <aside class="panel panel-left">
+          <div class="panel-tabs" id="left-tabs">
+            <button class="ptab active" data-tab="media">Media</button>
+            <button class="ptab" data-tab="luts">LUTs</button>
+            <button class="ptab" data-tab="mg">Motion</button>
+            <button class="ptab" data-tab="captions">Captions</button>
+          </div>
+
+          <div class="panel-body">
+            <!-- Media Pool -->
+            <div id="pane-media" class="pane active">
+              <div class="upload-zone" id="upload-zone">
+                <input type="file" id="file-upload" accept="video/*,image/*,audio/*" multiple hidden />
+                <div class="upload-icon">＋</div>
+                <div class="upload-text">Import Video, Image or Audio</div>
+                <div class="upload-sub">Drop files here or click to browse</div>
+              </div>
+              <div class="bin-header">
+                <span>Project Media Pool</span>
+                <span id="media-count" class="muted">0 assets</span>
+              </div>
+              <div id="media-grid" class="media-grid"></div>
+            </div>
+
+            <!-- LUTs & Color Presets -->
+            <div id="pane-luts" class="pane hidden">
+              <div class="bin-header"><span>Built-in Film Looks (.cube)</span></div>
+              <div id="lut-list" class="preset-list"></div>
+            </div>
+
+            <!-- Motion Graphics -->
+            <div id="pane-mg" class="pane hidden">
+              <div class="bin-header"><span>Flux HTML / Remotion Templates</span></div>
+              <div id="mg-list" class="preset-list"></div>
+            </div>
+
+            <!-- Captions -->
+            <div id="pane-captions" class="pane hidden">
+              <div class="bin-header">
+                <span>Speech-Bound Captions</span>
+                <button id="btn-gen-captions" class="tb-btn small">+ Auto-Gen</button>
+              </div>
+              <label class="toggle-row">
+                <input type="checkbox" id="toggle-captions" checked />
+                <span>Show Captions on Canvas</span>
+              </label>
+              <label class="toggle-row">
+                <input type="checkbox" id="toggle-bilingual" />
+                <span>Bilingual Sync (EN + ZH)</span>
+              </label>
+              <div id="caption-list" class="caption-list"></div>
+            </div>
+          </div>
+        </aside>
+
+        <!-- CENTER: Video Compositor Preview -->
+        <section class="panel panel-player">
+          <div class="player-header">
+            <span class="player-badge" id="player-res-badge">1920 × 1080 · 30fps · Flux WebCanvas</span>
+            <span class="player-lut-badge" id="player-lut-badge">LUT: None</span>
+          </div>
+          <div class="canvas-stage" id="canvas-stage">
+            <canvas id="preview-canvas" width="1280" height="720"></canvas>
+          </div>
+          <div class="transport-bar">
+            <div class="transport-left">
+              <span id="timecode-current" class="timecode">00:00:00:00</span>
+              <span class="timecode-sep">/</span>
+              <span id="timecode-total" class="timecode muted">00:00:18:00</span>
+            </div>
+            <div class="transport-controls">
+              <button id="btn-jump-start" class="tr-btn" title="Jump to Start (Home)">⏮</button>
+              <button id="btn-step-back" class="tr-btn" title="Step Back 1 Frame (←)">◀</button>
+              <button id="btn-play" class="tr-btn play" title="Play / Pause (Space)">▶</button>
+              <button id="btn-step-fwd" class="tr-btn" title="Step Forward 1 Frame (→)">▶|</button>
+              <button id="btn-jump-end" class="tr-btn" title="Jump to End (End)">⏭</button>
+            </div>
+            <div class="transport-right">
+              <button id="btn-mute-master" class="tr-btn" title="Mute Preview Audio">🔊</button>
+              <input id="master-volume" type="range" min="0" max="1" step="0.05" value="0.8" class="mini-slider" title="Preview Volume" />
+            </div>
+          </div>
+        </section>
+
+        <!-- RIGHT PANEL: ChatCut AI Agent & Clip Inspector -->
+        <aside class="panel panel-right">
+          <div class="panel-tabs" id="right-tabs">
+            <button class="ptab active" data-tab="agent">✦ Agent</button>
+            <button class="ptab" data-tab="inspector">Inspector</button>
+          </div>
+
+          <!-- AI Agent Chat -->
+          <div id="pane-agent" class="pane active agent-pane">
+            <div id="chat-messages" class="chat-messages"></div>
+            <div class="quick-actions">
+              <button class="qa-chip" data-cmd="split at playhead">✂ Split</button>
+              <button class="qa-chip" data-cmd="apply cinematic lut">🎞 Cinematic LUT</button>
+              <button class="qa-chip" data-cmd="add lower third">🏷 Lower Third</button>
+              <button class="qa-chip" data-cmd="enable bilingual captions">💬 Bilingual</button>
+              <button class="qa-chip" data-cmd="remove gaps">⚡ Ripple Close</button>
+            </div>
+            <form id="chat-form" class="chat-composer">
+              <input id="chat-input" type="text" placeholder="Tell ChatCut Agent to edit timeline…" autocomplete="off" />
+              <button type="submit" class="chat-send" title="Send">↑</button>
+            </form>
+          </div>
+
+          <!-- Clip Inspector -->
+          <div id="pane-inspector" class="pane hidden inspector-pane">
+            <div id="inspector-empty" class="empty-state">Select a clip on the timeline to inspect Transform, Color, Appearance, and Audio controls.</div>
+            <div id="inspector-controls" class="hidden">
+              <div class="insp-section">
+                <div class="insp-title">Clip Info</div>
+                <div class="insp-row">
+                  <label>Name</label>
+                  <input id="insp-name" type="text" class="insp-input" />
+                </div>
+                <div class="insp-row">
+                  <label>Opacity</label>
+                  <input id="insp-opacity" type="range" min="0" max="100" value="100" />
+                  <span id="insp-opacity-val" class="insp-val">100%</span>
+                </div>
+                <div class="insp-row">
+                  <label>Scale</label>
+                  <input id="insp-scale" type="range" min="50" max="200" value="100" />
+                  <span id="insp-scale-val" class="insp-val">100%</span>
+                </div>
+              </div>
+
+              <div class="insp-section" id="insp-text-section">
+                <div class="insp-title">Text / Motion Graphic</div>
+                <div class="insp-row">
+                  <label>Headline</label>
+                  <input id="insp-headline" type="text" class="insp-input" />
+                </div>
+                <div class="insp-row">
+                  <label>Subtext</label>
+                  <input id="insp-subtext" type="text" class="insp-input" />
+                </div>
+              </div>
+
+              <div class="insp-section">
+                <div class="insp-title">Color Grade (Flux)</div>
+                <div class="insp-row">
+                  <label>LUT</label>
+                  <select id="insp-lut" class="insp-select">
+                    <option value="none">None (Rec.709)</option>
+                    <option value="dg-clean">DG - Clean.cube</option>
+                    <option value="dg-vintage">DG - Vintage.cube</option>
+                    <option value="warm-nostalgia">DG - WarmNostalgia.cube</option>
+                    <option value="sf-moody">SF-MOODY-STD.cube</option>
+                    <option value="aces-cinematic">film-look-cinematic.cube</option>
+                    <option value="70s">70s Film Preset</option>
+                    <option value="tx3200">TX3200 B&amp;W</option>
+                  </select>
+                </div>
+                <div class="insp-row">
+                  <label>Exposure</label>
+                  <input id="insp-exposure" type="range" min="-50" max="50" value="0" />
+                  <span id="insp-exposure-val" class="insp-val">0</span>
+                </div>
+                <div class="insp-row">
+                  <label>Contrast</label>
+                  <input id="insp-contrast" type="range" min="-50" max="50" value="0" />
+                  <span id="insp-contrast-val" class="insp-val">0</span>
+                </div>
+                <div class="insp-row">
+                  <label>Saturation</label>
+                  <input id="insp-saturation" type="range" min="-100" max="100" value="0" />
+                  <span id="insp-saturation-val" class="insp-val">0</span>
+                </div>
+              </div>
+
+              <div class="insp-section">
+                <div class="insp-title">On-Device AI (ONNX)</div>
+                <label class="toggle-row"><input type="checkbox" id="insp-denoise" /><span>Noise Reduction (DirectML)</span></label>
+                <label class="toggle-row"><input type="checkbox" id="insp-sr" /><span>Super-Resolution 2x FP16</span></label>
+                <label class="toggle-row"><input type="checkbox" id="insp-speech" /><span>Speech Enhance + Ducking</span></label>
+              </div>
+            </div>
+          </div>
+        </aside>
+      </div>
+
+      <!-- BOTTOM PANEL: Multi-Track NLE Timeline -->
+      <section class="panel panel-timeline">
+        <div class="timeline-toolbar">
+          <div class="tl-left">
+            <span class="tl-label">Timeline · Main Sequence</span>
+            <button id="btn-add-marker" class="tb-btn small" title="Add Marker at Playhead (M)">⚑ Marker</button>
+          </div>
+          <div class="tl-right">
+            <span class="muted small">Zoom</span>
+            <input id="timeline-zoom" type="range" min="30" max="160" value="70" class="mini-slider" />
+          </div>
+        </div>
+        <div class="timeline-body" id="timeline-body">
+          <div class="track-headers" id="track-headers">
+            <div class="ruler-corner">00:00</div>
+          </div>
+          <div class="timeline-scroll" id="timeline-scroll">
+            <div class="timeline-canvas-wrap" id="timeline-canvas-wrap">
+              <div class="time-ruler" id="time-ruler"></div>
+              <div class="track-lanes" id="track-lanes"></div>
+              <div class="playhead" id="playhead">
+                <div class="playhead-cap"></div>
+                <div class="playhead-line"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
     </main>
 
-    <aside class="toc-rail">
-      <div class="toc-title">On this page</div>
-      <nav id="toc-list" class="toc-list"></nav>
-    </aside>
+    <!-- EXPORT MODAL -->
+    <div id="export-modal" class="modal-backdrop hidden">
+      <div class="modal-card">
+        <div class="modal-head">
+          <h3>Export Timeline</h3>
+          <button id="export-close" class="tb-btn">✕</button>
+        </div>
+        <div class="modal-body">
+          <div class="insp-row">
+            <label>Filename</label>
+            <input id="export-filename" type="text" class="insp-input" value="chatcut-export.webm" />
+          </div>
+          <div class="insp-row">
+            <label>Format</label>
+            <span class="muted">WebM (VP9 / Canvas MediaRecorder · 30fps)</span>
+          </div>
+          <div id="export-progress-wrap" class="progress-wrap hidden">
+            <div class="progress-bar"><div id="export-progress-fill" class="progress-fill"></div></div>
+            <div id="export-status" class="muted small">Rendering timeline…</div>
+          </div>
+        </div>
+        <div class="modal-foot">
+          <button id="export-cancel" class="tb-btn">Cancel</button>
+          <button id="export-start" class="btn-primary">Render &amp; Download</button>
+        </div>
+      </div>
+    </div>
   </div>
 
-  <script src="https://cdn.jsdelivr.net/npm/marked@14.1.2/marked.min.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/highlight.js@11.10.0/lib/common.min.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/mermaid@11.4.0/dist/mermaid.min.js"></script>
-  <script src="docs-data.js"></script>
   <script src="app.js"></script>
 </body>
 </html>

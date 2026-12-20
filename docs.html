@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ChatCut Desktop — Technical Reverse-Engineering Specification</title>
+  <link rel="stylesheet" href="docs-styles.css" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/highlight.js@11.10.0/styles/github-dark.min.css" id="hljs-theme" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-left">
+      <button id="menu-toggle" class="icon-btn mobile-only" aria-label="Toggle navigation">☰</button>
+      <a href="#README.md" class="brand">
+        <span class="brand-badge">CC</span>
+        <span class="brand-title">ChatCut Reverse-Engineering Spec</span>
+        <span class="version-pill">v0.12.23</span>
+      </a>
+    </div>
+    <div class="topbar-center">
+      <div class="search-box">
+        <span class="search-icon">⌕</span>
+        <input id="search-input" type="text" placeholder="Search 103 MCP tools, 117 IPC channels, Flux, SQLite, 33 skills… ( / )" autocomplete="off" />
+        <button id="search-clear" class="search-clear hidden" aria-label="Clear search">×</button>
+      </div>
+      <div id="search-results" class="search-results hidden"></div>
+    </div>
+    <div class="topbar-right">
+      <button id="theme-toggle" class="icon-btn" title="Toggle light/dark theme" aria-label="Toggle theme">☀</button>
+    </div>
+  </header>
+
+  <div class="layout">
+    <aside id="sidebar" class="sidebar">
+      <div class="sidebar-section-label">SPECIFICATION</div>
+      <nav id="nav-list" class="nav-list"></nav>
+      <div class="sidebar-footer">
+        <div class="stat-grid">
+          <div class="stat"><span class="stat-num">103</span><span class="stat-lbl">MCP Tools</span></div>
+          <div class="stat"><span class="stat-num">117</span><span class="stat-lbl">IPC Channels</span></div>
+          <div class="stat"><span class="stat-num">33</span><span class="stat-lbl">Skills</span></div>
+          <div class="stat"><span class="stat-num">v72</span><span class="stat-lbl">Schema</span></div>
+        </div>
+      </div>
+    </aside>
+
+    <main class="main">
+      <article id="doc-content" class="markdown-body"></article>
+      <footer id="doc-pager" class="doc-pager"></footer>
+    </main>
+
+    <aside class="toc-rail">
+      <div class="toc-title">On this page</div>
+      <nav id="toc-list" class="toc-list"></nav>
+    </aside>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/marked@14.1.2/marked.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/highlight.js@11.10.0/lib/common.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@11.4.0/dist/mermaid.min.js"></script>
+  <script src="docs-data.js"></script>
+  <script src="docs-app.js"></script>
+</body>
+</html>
